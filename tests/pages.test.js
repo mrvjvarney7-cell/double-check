@@ -5,7 +5,7 @@ import { SETTING_DEFAULTS } from '../js/look/settings.js';
 import { CLASS_LABELS, CLASS_COLORS, icon } from '../js/look/icons.js';
 import { birdSvg } from '../js/look/birds.js';
 import { SESSION_KEY } from '../js/ui/session.js';
-import { MUSIC_KEY, TRACKS } from '../js/look/music.js';
+import { MUSIC_KEY, TRACKS, shuffled } from '../js/look/music.js';
 import { CARDS_KEY } from '../js/cards/table.js';
 import { CLASSES, CLASS_PHRASE, SUMMARY_CLASSES, CLASS_MEANING } from '../js/review/classes.js';
 
@@ -99,4 +99,15 @@ test('music: off until asked for, a switch on every game page and the front door
     assert((await fetch(new URL(`../music/${file}.mp3`, import.meta.url), { method: 'HEAD' })).ok, file);
     assert(credits.includes(name), `${name} is credited`);
   }
+});
+
+test('music: each shuffle has every piece once, never starts with the one just heard, and any piece can come first', () => {
+  const first = new Set();
+  for (let i = 0; i < 300; i++) {
+    const last = i % TRACKS.length, order = shuffled(last);
+    assert([...order].sort().join() === TRACKS.map((_, k) => k).join(), `every piece once: ${order}`);
+    assert(order[0] !== last, `no repeat: ${last} then ${order}`);
+    first.add(shuffled()[0]);
+  }
+  assert(first.size === TRACKS.length, 'any piece can open');
 });
