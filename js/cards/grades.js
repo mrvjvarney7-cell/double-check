@@ -12,12 +12,17 @@ const UNSIZED = { inaccuracy: ['Unusual', 'an unusual play'], mistake: ['Likely 
 /** The engine's first choice: the most valuable (blackjack) or the most common (poker). */
 export const topOption = (options) => options.reduce((a, b) => ((b.p ?? b.ev) > (a.p ?? a.ev) ? b : a));
 
-/** {cls, label, error} for one reviewed decision; error: whether Rookie offers a retry. */
+/** {cls, label, error} for one reviewed decision; error: whether a retry is offered. */
 export function gradeOf(r) {
   const cls = CLS[r.verdict] || (topOption(r.advice.options).text === r.did ? 'best' : 'good');
   const unsized = r.loss == null && UNSIZED[cls];
   return { cls, label: unsized ? unsized[0] : CLASS_LABELS[cls], error: RETRY_CLASSES.has(cls), noun: unsized ? unsized[1] : ERROR_NAME[cls] };
 }
+
+/** The poker engine's notes say "the engine"; on the page Magpie says them in person. */
+export const inMyWords = (note) => note.replace(/\b(lets?) the engine\b/g, '$1 me').replace(/\bthe engine plausibly holds/g, 'I plausibly hold')
+  .replace(/\bThe engine's/g, 'My').replace(/\bthe engine's/g, 'my')
+  .replace(/\bthe engine (does|prefers)\b/gi, (_, verb) => `I ${verb === 'does' ? 'do' : 'prefer'}`).replace(/\bthe engine\b/gi, 'I').replace('; its usual play', '; my usual play');
 
 const WORST = ['blunder', 'mistake', 'inaccuracy'];
 

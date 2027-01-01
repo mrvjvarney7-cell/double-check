@@ -1,5 +1,5 @@
 import { test, assert } from './harness.js';
-import { gradeOf, lesson, goodAnswer, topOption } from '../js/cards/grades.js';
+import { gradeOf, lesson, goodAnswer, inMyWords, topOption } from '../js/cards/grades.js';
 import { cardFace, chipsFor } from '../js/look/art.js';
 import { boot, call } from '../js/cards/engine.js';
 
@@ -47,3 +47,16 @@ test('cards: the blackjack engine deals, advises and grades', async () => {
   v = await call('bj_act', v.can[0]);
   assert(v.reviews.length === 1 && gradeOf(v.reviews[0]).label, 'a grade');
 }, { timeout: 30000 });
+
+test('cards: Magpie puts the poker notes in the first person', () => {
+  for (const [note, said] of [
+    ["The engine's most common play here too (60%).", 'My most common play here too (60%).'],
+    ['Exactly what the engine does.', 'Exactly what I do.'],
+    ['Fine. The engine does this 20% of the time; its usual play is call.', 'Fine. I do this 20% of the time; my usual play is call.'],
+    ['Right idea, wrong size. The engine prefers raise to 300.', 'Right idea, wrong size. I prefer raise to 300.'],
+    ['The engine would fold (80%).', 'I would fold (80%).'],
+    ['would let the engine bluff freely.', 'would let me bluff freely.'],
+    ['and lets the engine bluff.', 'and lets me bluff.'],
+    ['against the hands the engine plausibly holds.', 'against the hands I plausibly hold.'],
+  ]) assert(inMyWords(note) === said, `${note} -> ${inMyWords(note)}`);
+});

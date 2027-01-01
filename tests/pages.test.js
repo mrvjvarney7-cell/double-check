@@ -3,6 +3,7 @@ import { BOARD_THEMES, APP_THEMES, FELTS } from '../js/look/themes.js';
 import { BACKDROPS } from '../js/look/backdrops.js';
 import { SETTING_DEFAULTS } from '../js/look/settings.js';
 import { CLASS_LABELS, CLASS_COLORS, icon } from '../js/look/icons.js';
+import { birdSvg } from '../js/look/birds.js';
 import { SESSION_KEY } from '../js/ui/session.js';
 import { CARDS_KEY } from '../js/cards/table.js';
 import { CLASSES, CLASS_PHRASE, SUMMARY_CLASSES, CLASS_MEANING } from '../js/review/classes.js';
@@ -79,3 +80,12 @@ test('pages: every module a page needs is asked for at once, not one import at a
     assert(listed.length === seen.size && listed.every((u) => seen.has(u)), `${page}: the modulepreload list is out of date`);
   }
 }, { timeout: 30000 });
+
+test('pages: each game has its own bird, and every page agrees on which', async () => {
+  const BIRDS = ['rook', 'magpie', 'jackdaw'], kinds = async (page, sel) => [...(await load(page)).querySelectorAll(sel)].map((e) => e.dataset.avatar || e.dataset.bird).join();
+  assert(new Set(BIRDS.map((b) => birdSvg(b).replace(/birdClip\d+|rkSheenC\d+/g, ''))).size === 3, 'three drawings');
+  assert(await kinds('index.html', '.tile [data-avatar]') === BIRDS.join(), 'front door');
+  assert(await kinds('engine.html', '[data-bird]') === BIRDS.join(), 'engines page');
+  assert(await kinds('chess.html', '[data-avatar]').then((k) => /^rook(,rook)*$/.test(k)), 'chess');
+  assert(await kinds('cards.html', '#panel [data-avatar]') === 'magpie' && await kinds('cards.html', '#bjPanel [data-avatar]') === 'jackdaw', 'cards');
+});

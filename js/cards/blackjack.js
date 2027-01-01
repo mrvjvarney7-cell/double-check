@@ -1,4 +1,4 @@
-// blackjack.js - blackjack with exact odds from Jackdaw, the blackjack engine, Rookie grading each decision, and card counting.
+// blackjack.js - blackjack with exact odds from Jackdaw, the blackjack engine, who also grades each decision, and card counting.
 
 import { chip, chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
@@ -25,11 +25,11 @@ const B = {
 };
 let visible = () => false;
 
-// ---- Rookie's words
+// ---- Jackdaw's words
 function bars(a, did) {
   const top = Math.max(...a.options.map((o) => o.ev));
   return [...a.options].sort((x, y) => y.ev - x.ev).map((o) => `<div class="opt${o.text === did ? ' did' : ''}"><span>${esc(up1(o.text))}</span><span>${o.ev > 0 ? '+' : o.ev < 0 ? '−' : ''}${Math.abs(o.ev * 100).toFixed(1)}%</span><div><i style="width:${Math.max(2, 100 - (top - o.ev) * 100)}%"></i></div></div>`).join('')
-    + '<p class="dim">What each play wins or loses on average, as a share of your bet, worked out by Jackdaw.</p>';
+    + '<p class="dim">What each play wins or loses on average, as a share of your bet. I work it out from the cards left.</p>';
 }
 const cost = (r) => (r.verdict === 'Good' ? '' : ` Costs ${(r.loss * 100).toFixed(1)}% of your bet on average.`);
 const details = (r) => `<p>${esc(r.advice.why)}</p>${bars(r.advice, r.did)}`;
@@ -47,7 +47,7 @@ function counting() {
     const size = Math.floor(B.edge / 2.6 * Math.max(0, B.bank) / 10) * 10;
     h += `<p><b>You have the edge on the next hand: +${(B.edge * 100).toFixed(2)}%.</b></p><p>This is when counters raise their bets. With ${money(B.bank)} chips, a careful size is ${size > 10 ? `about ${money(size)}` : 'still the minimum'}.</p>`;
   } else h += `<p><b>The house has the edge on the next hand: ${Math.abs(B.edge * 100).toFixed(2)}%.</b> Bet the minimum.</p>`;
-  return box(`${h}<p class="dim">Jackdaw works this out from the exact cards left, assuming perfect play. Counting in your head is legal, but casinos can refuse to let you play.</p>`);
+  return box(`${h}<p class="dim">I work this out from the exact cards left, assuming perfect play. Counting in your head is legal, but casinos can refuse to let you play.</p>`);
 }
 
 function result() {
@@ -65,15 +65,15 @@ function result() {
 function panel() {
   const v = B.v, last = v.reviews[v.reviews.length - 1];
   if (v.done && !v.hands.length) {
-    speak('#bjPanel', `${head('Place your bet')}<p>Even with perfect play the house keeps about half a percent of every bet. Play badly and it keeps several times that. I'll show you the difference.</p>`,
+    speak('#bjPanel', `${head('Place your bet')}<p>${B.stats.hands ? '' : `I'm ${ENGINE}, the blackjack engine: I don't play, I work out the odds. `}Even with perfect play the house keeps about half a percent of every bet. Play badly and it keeps several times that. I'll show you the difference.</p>`,
       `${rulesPick()}<p class="dim">${RULES[B.rules][1]}. Six decks, blackjack pays 3 to 2, and you can double after splitting.</p>${counting()}`);
   } else if (v.done && B.over) result();
   else if (v.done || !coachOn()) speak('#bjPanel', v.done && last && coachOn() ? graded(last) : head(v.done ? 'Dealer plays' : 'Your move'), counting());
-  else if (B.hint && v.advice) speak('#bjPanel', `${head(`${ENGINE} says: ${esc(v.advice.best)}`, 'best')}<p>${esc(v.advice.why)}</p>`, bars(v.advice) + counting());
+  else if (B.hint && v.advice) speak('#bjPanel', `${head(`My pick: ${esc(v.advice.best)}`, 'best')}<p>${esc(v.advice.why)}</p>`, bars(v.advice) + counting());
   else {
     const ask = `<button type="button" class="btn-secondary btn-small" id="bjHint"${B.hint ? ' disabled' : ''}>${B.hint ? 'Working it out…' : 'Show me a hint'}</button>`;
     const now = v.insurance ? `${head('Insurance?')}<p>The dealer shows an ace. You can bet half your stake that they have blackjack.</p>`
-      : last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you what ${ENGINE} makes of it.</p>`;
+      : last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you what I make of it.</p>`;
     speak('#bjPanel', now + ask, (last ? `<details><summary>Why?</summary>${details(last)}</details>` : '') + counting());
   }
 }
@@ -207,7 +207,7 @@ function retry() {
     .map(({ r, spot }) => ({ r, spot, title: r.hand === 'Insurance' ? 'insurance' : r.hand, details: details(r) }));
   B.busy = true;
   const put = (v) => { B.v = v; draw(true); };
-  startRetry('#bjPanel', items, { engine: ENGINE, show: (x) => put(x.spot), done: () => { B.busy = false; put(real); } });
+  startRetry('#bjPanel', items, { show: (x) => put(x.spot), done: () => { B.busy = false; put(real); } });
 }
 
 export const blackjack = {

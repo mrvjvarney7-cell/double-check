@@ -1,4 +1,6 @@
-// icons.js - classification badges, UI icons and Rookie (all original SVG). Cards, chips and the logo are in art.js.
+// icons.js - classification badges, UI icons and RookieTV's studio (all original SVG). The birds are in birds.js, cards and chips in art.js.
+
+import { birdDrawing } from './birds.js';
 
 export const CLASS_COLORS = {
   brilliant: '#c08cff', great: '#5cc4f2', best: '#4fc98a', excellent: '#8fd3a8',
@@ -70,102 +72,6 @@ export function uiIcon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name] || ''}</svg>`;
 }
 
-// ---- Rookie, the rook (the bird). One drawing in a 210 x 215 box, facing right, feet at y 198.
-// The coach avatar also carries each reaction's eyes, brows, beak and crown, hidden until
-// reactions.js puts a react-<class> class on .coach-id (app.css shows the right ones).
-
-const PLUM = '#26242e', FACE = '#cfcbd6', BEAK = '#9a96a3', JAW = '#7a7684';
-const BROW = (d) => `<path d="${d}" stroke="#4a4560" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
-
-function star4(cx, cy, r, fill) {
-  const k = r * 0.32;
-  return `<path d="M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}`
-    + `L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z" fill="${fill}"/>`;
-}
-
-// variants: [part, show-in (react classes, or '' for the default), markup]
-const DEFAULT_HIDE = { eye: 'brilliant great mistake blunder', brow: 'brilliant great mistake blunder',
-  beak: 'brilliant mistake blunder', tuft: 'blunder' };
-const VARIANTS = [
-  ['tuft', '', `<path d="M98 40C95 24 108 15 116 28C118 13 134 11 135 29C141 21 152 27 147 41Z" fill="${PLUM}"/>`],
-  ['tuft', 'blunder', `<path d="M96 42L90 12L107 30L113 4L124 29L138 7L139 33L154 22L147 44Z" fill="${PLUM}"/>`],
-  ['beak', '', `<path d="M156 64L196 80L158 84Z" fill="${BEAK}"/><path class="rk-jaw" d="M158 84L190 82L156 92Z" fill="${JAW}"/>`
-    + `<path d="M162 70L188 79" stroke="#b4b0bc" stroke-width="2" stroke-linecap="round"/>`],
-  ['beak', 'brilliant', `<path d="M158 82L192 76L186 95L157 88Z" fill="#7a2a3c"/>`
-    + `<path d="M156 62L196 72L158 82Z" fill="${BEAK}"/><path d="M158 87L188 95L155 97Z" fill="${JAW}"/>`],
-  ['beak', 'mistake', `<path d="M158 83L188 85L157 90Z" fill="#7a2a3c"/>`
-    + `<path d="M156 64L196 80L158 84Z" fill="${BEAK}"/><path d="M158 88L188 88L156 95Z" fill="${JAW}"/>`],
-  ['beak', 'blunder', `<path d="M158 76L194 62L182 108L158 90Z" fill="#6b1f2a"/>`
-    + `<path d="M156 58L194 60L158 78Z" fill="${BEAK}"/><path d="M158 88L182 110L151 98Z" fill="${JAW}"/>`],
-  ['eye', '', '<circle cx="128" cy="64" r="14" fill="#fff"/><g class="rk-pupil"><circle cx="131" cy="65" r="7.5" fill="#141312"/>'
-    + '<circle cx="134.2" cy="61" r="2.6" fill="#fff"/></g>'],
-  ['eye', 'brilliant', '<circle cx="128" cy="64" r="14" fill="#fff"/>' + star4(128, 64, 11, '#26c2a3')
-    + '<circle cx="133" cy="59" r="2.2" fill="#fff"/>'],
-  ['eye', 'great', '<path d="M116 67C120 56 136 56 140 67" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'],
-  ['eye', 'mistake', '<circle cx="128" cy="64" r="14" fill="#fff"/><circle cx="124" cy="69" r="7" fill="#141312"/>'
-    + `<circle cx="126.5" cy="66" r="2.2" fill="#fff"/><path d="M112 60C116 49 140 49 144 60Z" fill="${PLUM}"/>`],
-  ['eye', 'blunder', '<circle cx="128" cy="62" r="17" fill="#fff"/><circle cx="130" cy="63" r="3.4" fill="#141312"/>'],
-  ['brow', '', BROW('M112 46C120 41 132 41 140 47')],
-  ['brow', 'brilliant', BROW('M112 41C120 35 132 35 140 41')],
-  ['brow', 'great', BROW('M112 45C121 41 132 42 140 48')],
-  ['brow', 'mistake', BROW('M112 52C122 50 132 44 139 37')],
-  ['brow', 'blunder', BROW('M108 34C117 26 131 26 142 33')],
-];
-
-function part(name, withReactions) {
-  return VARIANTS.filter(([p, on]) => p === name && (withReactions || !on)).map(([, on, svg]) => {
-    if (!withReactions) return svg;
-    const cls = on ? `rk-alt rk-show-${on}` : (DEFAULT_HIDE[name] || '').split(' ').filter(Boolean).map((c) => `rk-hide-${c}`).join(' ');
-    return `<g class="${cls}">${svg}</g>`;
-  }).join('');
-}
-
-/** Rookie's drawing (inside a 0 0 210 215 box). id: unique suffix for the gradient. */
-function rookieBird(id, withReactions = false) {
-  const extras = withReactions
-    ? '<g class="rk-alt rk-show-mistake rk-drop"><path d="M96 24C96 24 87 36 87 41A9 9 0 0 0 105 41C105 36 96 24 96 24Z" fill="#7cc4f0"/></g>'
-      + '<g class="rk-alt rk-show-blunder">'
-      + [[40, 96, -34, -40, 0], [150, 130, 38, -30, 120], [60, 70, -20, -56, 240]].map(([x, y, dx, dy, d]) =>
-        `<path class="rk-feather" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${d}ms" d="M${x} ${y}c6-8 16-10 22-8c-4 6-12 12-22 8z" fill="#3a3646"/>`).join('')
-      + '</g>'
-    : '';
-  return `<defs><linearGradient id="rkSheen${id}" x1="0" y1="0" x2="1" y2="1">`
-    + `<stop offset="0" stop-color="#3b3166"/><stop offset="1" stop-color="#22202c"/></linearGradient></defs>`
-    + `<g class="rk-bird">`
-    + `<path d="M60 146L14 170L26 157L8 158L24 147L6 140L58 128Z" fill="#1c1b22"/>`
-    + `<path d="M50 128C48 94 74 74 106 76C140 78 154 104 150 132C146 162 122 180 94 178C66 176 52 158 50 128Z" fill="${PLUM}"/>`
-    + `<path d="M112 92C134 98 146 120 141 141C137 158 125 168 113 170C127 150 129 118 112 92Z" fill="#35323f"/>`
-    + `<g stroke="#8b8794" stroke-width="5" stroke-linecap="round" fill="none"><path d="M92 180V197M108 180V197"/>`
-    + `<path d="M80 198H100M98 198H120M92 197L86 190M108 197L114 190"/></g>`
-    + `<path d="M76 160L80 184L86 177L90 188L96 179L101 189L106 178L112 186L120 160Z" fill="${PLUM}"/>`
-    + `<g class="rk-wing"><path d="M64 112C80 97 107 98 119 110C127 121 118 139 100 149C86 157 66 161 42 161C51 150 56 133 64 112Z" `
-    + `fill="url(#rkSheen${id})" stroke="#5d5390" stroke-width="2.5" stroke-linejoin="round"/>`
-    + `<path d="M54 153C71 151 88 146 101 138M61 140C78 138 94 133 109 123M70 126C85 124 99 119 113 113" `
-    + `stroke="#544b7a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`
-    + `<g class="rk-head"><g class="rk-tuft">${part('tuft', withReactions)}</g>`
-    + `<circle cx="120" cy="70" r="40" fill="${PLUM}"/>`
-    + `<path d="M94 56C100 42 114 35 128 36" stroke="#4a4560" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    + `<path d="M138 57C150 51 165 57 167 72C169 86 159 96 146 94C135 92 131 66 138 57Z" fill="${FACE}"/>`
-    + part('beak', withReactions)
-    + `<ellipse cx="146" cy="88" rx="6" ry="3.4" fill="#e88aa0" opacity=".6"/>`
-    + `<g class="rk-eye">${part('eye', withReactions)}</g>${part('brow', withReactions)}</g>`
-    + extras + `</g>`;
-}
-
-let svgN = 0;
-
-/** Coach avatar: Rookie, head and shoulders, in a round frame. Carries the reaction faces. */
-export function coachSvg(size = 56) {
-  const n = ++svgN;
-  return `<svg width="${size}" height="${size}" viewBox="36 8 160 160" aria-hidden="true">`
-    + `<defs><clipPath id="coachClip${n}"><circle cx="116" cy="88" r="80"/></clipPath></defs>`
-    + `<g clip-path="url(#coachClip${n})">`
-    + `<rect class="rk-rim" x="36" y="8" width="160" height="160" fill="#d8c6a8"/>`
-    + `<circle class="rk-bg" cx="116" cy="88" r="80" fill="#d8c6a8"/>`
-    + rookieBird(`C${n}`, true)
-    + `</g></svg>`;
-}
-
 /** RookieTV's studio, 16:9. Rookie sits at her desk facing left, towards the game: the page's
  *  board beside the picture, and the wall screen (#tvScreen) that shows the same position. */
 export function studioSvg() {
@@ -210,7 +116,7 @@ export function studioSvg() {
       + '<text x="17" y="16" text-anchor="middle" font-size="9" font-weight="800" fill="#c0504f">CAW</text><path d="M10 36v-3l2-2v-6h-2v-5h3v2h2.5v-2h3v2H21v-2h3v5h-2v6l2 2v3z" fill="#2b2440"/>', ' rotate(-3)')
     + `<path d="M0 3Q100 23 200 3T400 3" stroke="#1a0508" fill="none"/>${lights}`
     + `</svg><svg class="tv-screen" id="tvScreen" viewBox="0 0 80 80" aria-hidden="true"></svg>`
-    + `<div class="tv-rookie" id="tvRookie"><svg viewBox="0 0 210 215" aria-hidden="true"><g transform="translate(210) scale(-1 1)">${rookieBird('TV', true)}</g></svg></div>`
+    + `<div class="tv-rookie" id="tvRookie"><svg viewBox="0 0 210 215" aria-hidden="true"><g transform="translate(210) scale(-1 1)">${birdDrawing('rook', 'TV', true)}</g></svg></div>`
     + `<svg class="tv-desk" viewBox="0 0 400 225" aria-hidden="true">`
     + `<rect y="184" width="400" height="41" fill="#6b4220"/><rect y="184" width="400" height="5" fill="#a56b35"/>`
     + `<path d="M0 199h400M0 212h400M90 189v10M250 199v13M170 212v13M330 189v10" stroke="#57341a" stroke-width="1.5"/>`

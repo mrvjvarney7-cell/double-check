@@ -1,4 +1,4 @@
-// table.js - what both card games share: Rookie's panel, saved numbers, and retrying a decision.
+// table.js - what both card games share: the bird's panel, saved numbers, and retrying a decision.
 // Dealing and everything else that moves is in motion.js.
 
 import { icon, classText } from '../look/icons.js';
@@ -22,8 +22,8 @@ export const store = {
 };
 export const coachOn = () => store.get('coach', true);
 
-// ---- Rookie's panel
-/** Rookie says `say` in her bubble; `more` goes under it. `panel` is '#panel' or '#bjPanel'. */
+// ---- the panel, where each game's own bird speaks
+/** The bird says `say` in its bubble; `more` goes under it. `panel` is '#panel' or '#bjPanel'. */
 export function speak(panel, say, more = '') {
   const told = set(q(`${panel} .bubble`), `<div class="said">${say}</div>`), added = set(q(`${panel} .more`), more);
   if (told || added) q('.panel-body').scrollTop = 0;
@@ -47,8 +47,8 @@ const choice = (t) => (/all-in/.test(t) ? 'All-in' : up1(t));
 let stopRetry = null;
 export const retrying = () => !!stopRetry;
 
-/** items: [{title, r, pot?, details}]. show(item) puts the table back; done() restores it. `engine`: its name. */
-export function startRetry(panel, items, { engine, show, done }) {
+/** items: [{title, r, pot?, details}]. show(item) puts the table back; done() restores it. */
+export function startRetry(panel, items, { show, done }) {
   const foot = q('#retryFoot');
   let at = 0, wrong = [];
   const finish = () => { foot.hidden = true; stopRetry = null; done(); };
@@ -63,7 +63,7 @@ export function startRetry(panel, items, { engine, show, done }) {
   const answer = (o) => {
     const { r, details } = items[at], best = topOption(r.advice.options).text;
     speak(panel, head(o ? `That's it: ${esc(o)}` : `The answer: ${esc(best)}`, o ? 'great' : 'best')
-      + `<p>${o && o !== best ? `That's good. ${engine}'s first choice is to ${esc(best)}.` : o ? `That's ${engine}'s first choice.` : 'Have a look at why, then try it in a real hand.'}</p>`, details);
+      + `<p>${o && o !== best ? `That's good. My first choice is to ${esc(best)}.` : o ? "That's my first choice." : 'Have a look at why, then try it in a real hand.'}</p>`, details);
     if (o) { reactRookie('great', q(`${panel} .coach-id`)); playSound('great'); }
     foot.innerHTML = `<button type="button" class="btn-primary btn-big" data-next>${at + 1 < items.length ? 'Next one' : 'Back to the result'}</button>`;
   };

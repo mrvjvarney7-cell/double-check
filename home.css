@@ -6,14 +6,18 @@
 
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .tile { position: relative; height: clamp(320px, 54vh, 480px); overflow: hidden; border-radius: 14px; text-decoration: none; color: #f5ede2; background: #120406; isolation: isolate; }
-.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
-.tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(240, 222, 190, .16); background: linear-gradient(transparent 46%, rgba(14, 3, 5, .86) 82%); transition: box-shadow .3s ease; }
+/* The pictures sit a little high, clear of the words under them. */
+.tile img { position: absolute; left: 0; top: -9%; width: 100%; height: 109%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(240, 222, 190, .16); background: linear-gradient(transparent 42%, rgba(14, 3, 5, .9) 76%); transition: box-shadow .3s ease; }
 .tile:hover img { transform: scale(1.045); }
 .tile:hover::after { box-shadow: inset 0 0 0 1px rgba(205, 171, 114, .8); }
 .tile-label { position: absolute; z-index: 1; inset: auto 16px 24px; display: grid; justify-items: center; text-align: center; }
-.tile-label b { font: clamp(30px, 2.9vw, 38px)/1.15 var(--serif); }
+.tile-label > b { font: clamp(30px, 2.9vw, 38px)/1.15 var(--serif); }
 .tile-label > span { margin-top: 5px; font-size: 16px; }
-.tile-label small { margin-top: 3px; font-size: 13.5px; color: #cbb9ac; }
+.tile-label small { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 15px; color: #d8c8bb; }
+.tile-label small b { font: inherit; font-weight: 600; color: #f5ede2; }
+.tile-label i { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; }
+.tile-label i svg { display: block; width: 100%; height: 100%; }
 
 @media (max-width: 760px) {
   .home main { padding: 20px 16px 8px; gap: 18px; }
@@ -22,13 +26,16 @@
   .home header p { margin-top: 7px; font-size: 15px; }
   .tiles { grid-template-columns: 1fr; gap: 12px; }
   .tile { height: clamp(150px, 23.5vh, 230px); }
-  /* The pictures sit a little high, clear of the words under them. */
   .tile img { top: -14%; height: 114%; }
   .tile::after { background: linear-gradient(transparent 38%, rgba(14, 3, 5, .9) 70%); }
-  .tile-label { display: block; inset: auto 8px 11px; font-size: 13.5px; }
-  .tile-label b { display: block; font-size: 27px; }
-  .tile-label > span { margin: 0; font-size: inherit; }
-  .tile-label small { margin: 0; font-size: inherit; white-space: nowrap; }
-  .tile-label small::before { content: "·"; margin: 0 5px; }
+  .tile-label { inset: 0 8px 10px; align-content: end; grid-template-columns: auto auto; justify-content: center; }
+  .tile-label > b { grid-column: 1 / -1; }
+  .tile-label > span::after { content: "·"; margin: 0 5px; }
+  /* The bird goes in the corner: under the title there is no room for a third line. */
+  .tile-label i { position: absolute; left: 4px; top: 12px; width: 46px; height: 46px; }
+  .tile-label > b { font-size: 27px; }
+  .tile-label > span { margin: 0; font-size: 13.5px; }
+  .tile-label small { margin: 0; font-size: 13.5px; }
+  .tile-label small b { font-size: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } .tile:hover img { transform: none; } }

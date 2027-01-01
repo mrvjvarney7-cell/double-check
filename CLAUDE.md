@@ -31,21 +31,23 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## Decisions so far
 
-- **One site, three games:** the glue is Rookie's question, "did you play that well?", kept apart from the
+- **One site, three games:** the glue is one question, "did you play that well?", kept apart from the
   result. All three share the top bar, panel, badges, error names, retry, themes and sounds. Scores are never
   combined: chess measures winning chances, poker chips, blackjack a share of the bet. `index.html` is the front door,
   with a tile for each game.
 - **Cards are play money only.** No real-money features, links to casinos or adverts for them.
-- **Engines** are named by game, all crows: Rookery (chess), Magpie (poker), Jackdaw (blackjack). The last two
-  share one WebAssembly file, whose notes say "the engine"; `poker.js` puts the name in.
+- **Three engines, three birds**, and the site says so: Rookery the rook (chess), Magpie (poker), Jackdaw (blackjack). Each bird
+  fronts its own game only. Magpie and Jackdaw speak for themselves, as "I"; Rookery's bird is called Rookie. They are drawn in
+  `js/look/birds.js` with each species' own marks. Magpie and Jackdaw share one WebAssembly file; its poker notes say "the engine",
+  which `inMyWords` in `grades.js` turns into "I".
 - **The look** is a quiet, expensive casino: flat dark claret, ivory type, one muted brass, hairlines and space.
   No wallpaper, gold gradients, bevels or glows: an earlier version had them and looked cheap. Gloock for headings and card
   ranks, Figtree for text. Cards and chips are drawn in `js/look/art.js`; the logo is `art/logo.svg`, a spade with a pawn cut
   out of it. The front page's pictures were rendered for this site. Keep text contrast at 4.5 or more.
 - **Nothing jumps.** On the card tables elements stay and only what changed moves, with transform and opacity
-  (`js/cards/motion.js`). The table and the buttons keep their size, and on a phone only Rookie's words scroll.
+  (`js/cards/motion.js`). The table and the buttons keep their size, and on a phone only the bird's words scroll.
 - **New module?** Add it to the page's `modulepreload` list (a test compares them).
-- **Rookie** is the rook (the bird) who coaches; "she". She calls the players White and Black, but
+- **Rookie** is the rook (the bird) who coaches chess, and only chess; "she". She calls the players White and Black, but
   names top engines, and calls the site's own engine Rookery and treats it as hers. Its Lichess account is still called Rookery2.
 - **RookieTV** has one show length. She shows what goes wrong on the board, not only in words, talks
   about sidelines only once the opening is under way, and doesn't count out faraway mates.

@@ -4,7 +4,7 @@
 import { explainPosition } from '../rookie/explain.js';
 import { formatScore } from '../engine/score.js';
 import { SIDE, other, numberedLine } from '../chess/words.js';
-import { coachSvg } from '../look/icons.js';
+import { birdSvg } from '../look/birds.js';
 import { S, stage } from './state.js';
 import { currentFen, isExploring, scoreAt, terminalAt } from './position.js';
 import { retryInProgress } from './retry.js';
@@ -26,7 +26,7 @@ function lineToExplain(fen) {
 function explanationHtml(fen, line) {
   const ex = explainPosition(fen, line);
   let html = `<div class="ex-head">${chip(line?.score)}<span class="ex-verdict">${esc(ex.verdict.text)}</span></div>`
-    + `<div class="ex-rookie"><span class="ex-av">${coachSvg(30)}</span><p class="ex-summary">${esc(ex.summary)}</p></div>`;
+    + `<div class="ex-rookie"><span class="ex-av">${birdSvg('rook', 30)}</span><p class="ex-summary">${esc(ex.summary)}</p></div>`;
   if (ex.side) html += list(`Why ${SIDE[ex.side]} is better`, ex.pro) + list(`What ${SIDE[other(ex.side)]} has`, ex.con);
   else html += list('White\'s pluses', ex.pro) + list('Black\'s pluses', ex.con);
   html += list('What each side is playing for', ex.goals);

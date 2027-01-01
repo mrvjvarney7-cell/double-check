@@ -16,6 +16,9 @@
 .who, .say { flex: 1; min-width: 0; line-height: 1.35; }
 .who { text-align: right; font-variant-numeric: tabular-nums; }
 .who b { display: block; font-weight: 500; font-size: 14px; color: rgba(245, 237, 226, .78); }
+#engine .who { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; column-gap: 12px; }
+.seat-bird { grid-row: 1 / 3; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; }
+.seat-bird svg { display: block; width: 100%; height: 100%; }
 .stack { font-size: 18px; font-weight: 600; }
 .dealer { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 5px; border-radius: 50%; background: #f5ede2; color: #1f080d; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
 .say { font-weight: 500; overflow-wrap: anywhere; }
@@ -51,7 +54,7 @@
 .chips:empty { display: none; }
 .chips.flying { position: absolute; left: 0; top: 0; pointer-events: none; }
 
-/* ---------------------------------------------------------------- Rookie's panel */
+/* ---------------------------------------------------------------- the bird's panel */
 .cards-page .panel { height: calc(var(--board) + 2 * var(--bar-h) + 8px); }
 .cards-page .panel-body { scrollbar-gutter: stable; }
 #score { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
@@ -120,14 +123,16 @@
   #you, #hands { --w: min(12.8vw, 68px); }
   #hands.many { --w: min(10.4vw, 58px); }
   #pot { margin-top: 6px; }
+  #engine .who { column-gap: 7px; }
+  .seat-bird { width: 30px; height: 30px; }
   .who b { font-size: 13px; } .stack { font-size: 16px; } .say { font-size: 13.5px; }
   .seat { gap: 12px; }
   #bjRule svg { max-width: 290px; }
   .hand { gap: 2px; padding-block: 3px; } .hand small { height: 22px; }
   .cards-page .panel { width: var(--table-w); height: auto; }
 }
-/* With room to spare the page is a table, Rookie and the buttons, each in its own place. Only what
-   Rookie says scrolls, so nothing jumps when she says more or less. */
+/* With room to spare the page is a table, the bird's words and the buttons, each in its own place. Only what
+   the bird says scrolls, so nothing jumps when it says more or less. */
 @media (max-width: 999px) and (min-height: 560px), (min-width: 560px) and (max-width: 999px) {
   .cards-page { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .cards-page .layout { min-height: 0; padding: 0; gap: 0; align-items: center; }
@@ -149,7 +154,7 @@
   #you, #hands { --w: min(11.6vw, 60px); }
   #bjRule svg { max-width: 230px; }
 }
-/* A phone on its side: the table and Rookie next to each other. */
+/* A phone on its side: the table and the panel next to each other. */
 @media (min-width: 560px) and (max-width: 999px) and (max-height: 559px) {
   .cards-page .layout { flex-direction: row; align-items: stretch; }
   .table { flex: 1 1 50%; width: auto; height: auto; padding-block: 6px; --w: min(14dvh, 9vw); }

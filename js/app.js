@@ -16,7 +16,8 @@ import { getSetting } from './look/settings.js';
 import { formatScore } from './engine/score.js';
 import { ENGINE_NAME } from './engine/engine.js';
 import { moveLabel } from './chess/words.js';
-import { uiIcon, coachSvg } from './look/icons.js';
+import { uiIcon } from './look/icons.js';
+import { fillBirds } from './look/birds.js';
 import { S, stage } from './ui/state.js';
 import { totalPlies, scoreAt } from './ui/position.js';
 import { goTo, prev, next, backToGame, showLineMove, playMove, playLine, flip, toggleBest, setTab } from './ui/nav.js';
@@ -49,7 +50,7 @@ function createStage() {
 }
 
 function drawIcons() {
-  for (const el of document.querySelectorAll('[data-avatar]')) el.innerHTML = coachSvg(52);
+  fillBirds();
   for (const id of ['demoBtn', 'tvBtn']) $(id).insertAdjacentHTML('afterbegin', uiIcon('play', 18));
   for (const el of document.querySelectorAll('[data-engine-name]')) el.textContent = ENGINE_NAME;
   for (const [id, name, size] of [['btnFirst', 'first'], ['btnPrev', 'prev', 26], ['btnNext', 'next', 26], ['btnLast', 'last'],

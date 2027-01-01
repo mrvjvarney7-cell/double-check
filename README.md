@@ -1,8 +1,7 @@
 # Double Check
 
-Chess, poker and blackjack, reviewed. Three games share one coach, Rookie, and one question: did you play that
-well, whatever the result? `index.html` is the front door, `chess.html` is chess and `cards.html` is poker and blackjack. (The repository and the
-address still have the site's first name, Rookery Review.)
+Chess, poker and blackjack, reviewed. Three games, each with its own engine and its own bird (Rookery the rook, Magpie, Jackdaw), and one
+question: did you play that well, whatever the result? `index.html` is the front door, `chess.html` is chess and `cards.html` is poker and blackjack.
 
 **Chess:** game review in the browser with Rookery (WebAssembly). Paste a PGN or load
 recent games by Chess.com / Lichess username, and every move is classified (Stunner,
@@ -53,8 +52,8 @@ Playwright, as CI does.
 | `js/engine/` | `engine.js` (`Engine`, `runReview`), `worker.js` + `rookery.wasm` (the engine in its Web Worker), `engines.js` (the page's workers), `score.js` (win%, score text) |
 | `js/review/` | `analysis.js` (classification, accuracy), `liveReview.js` (a game still being played), `secondLook.js` (a deeper search of sacrifices marked as errors), `traps.js` (does the tempting capture backfire?), `classes.js`, `comments.js`, `exchange.js`, `openings.js` + `data/openings.txt` |
 | `js/rookie/` | `rookie.js` (notes, retry rules), `show.js` (the RookieTV script), `phrases.js` (Rookie's lines), `openingTalk.js` (openings and sidelines), `why.js` (what moves do and what went wrong), `spoken.js` (moves and names read aloud), `explain.js` + `mainline.js` (Explain tab) |
-| `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `motion.js` (dealing and everything that moves), `table.js` (Rookie's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
-| `js/look/` | `art.js` (cards, chips), `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
+| `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `motion.js` (dealing and everything that moves), `table.js` (the bird's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
+| `js/look/` | `art.js` (cards, chips), `birds.js` (the three birds), `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
 | `js/ui/` | `state.js`, `position.js`, `session.js` (what a refresh keeps), `nav.js`, `reviewRun.js`, `playMode.js`, `lineReview.js` (labels side-line moves), `tv.js` (RookieTV) and one module per panel (`boardPanel`, `coach`, `retry`, `moveList`, `live`, `mateSound`, `explainView`, `summaryView`, `clockView`, `gamesView`) |
 
 ## The engine

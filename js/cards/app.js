@@ -1,7 +1,7 @@
 // app.js - entry point of cards.html: poker and blackjack, one at a time, chosen by #poker or
 // #blackjack. Each game starts the first time it is opened and keeps its place after that.
 
-import { coachSvg } from '../look/icons.js';
+import { fillBirds } from '../look/birds.js';
 import { getSetting } from '../look/settings.js';
 import { initThemes } from '../look/themes.js';
 import { $, keepLayoutInWindow } from '../ui/dom.js';
@@ -49,7 +49,7 @@ function bindCoach() {
 }
 
 keepLayoutInWindow();
-for (const el of document.querySelectorAll('[data-avatar]')) el.innerHTML = coachSvg(52);
+fillBirds();
 initThemes($('themeBtn'), { onPieceSet: () => {} });
 bindSoundButton();
 bindCoach();

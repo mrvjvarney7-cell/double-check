@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poker and blackjack · Double Check</title>
-<meta name="description" content="Play heads-up poker or blackjack for play money, and Rookie grades every decision, whatever the cards do. Then retry your mistakes. Free, no account.">
+<meta name="description" content="Play heads-up poker against Magpie, or blackjack with Jackdaw, for play money. Each engine grades every decision, whatever the cards do. Then retry your mistakes. Free, no account.">
 <meta name="theme-color" content="#2a0a11">
 <link rel="icon" href="art/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="cards.css">
 <script type="module" src="js/cards/app.js"></script>
+<link rel="modulepreload" href="js/look/birds.js">
 <link rel="modulepreload" href="js/look/icons.js">
 <link rel="modulepreload" href="js/look/settings.js">
 <link rel="modulepreload" href="js/look/themes.js">
@@ -56,7 +57,7 @@
 
 <main class="layout">
   <section class="table poker" data-game="poker" aria-label="Poker table">
-    <div class="seat" id="engine"><div class="who"><b>Magpie<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
+    <div class="seat" id="engine"><div class="who"><span class="seat-bird" data-avatar="magpie"></span><b>Magpie<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
     <div><div class="cards" id="cards"></div><div id="pot"><span class="chips"></span><span class="sum"></span></div></div>
     <div class="seat" id="you"><div class="who"><b>You<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
   </section>
@@ -77,15 +78,15 @@
     <div class="panel-body">
       <section class="view" id="panel" data-game="poker">
         <div class="coach">
-          <div class="coach-id" title="Rookie, your coach"><div class="coach-avatar" data-avatar></div><span class="coach-name">Rookie</span></div>
-          <div class="bubble" aria-live="polite"><p>Waking Magpie, the poker engine. It downloads what it learned in training (8 MB), then plays entirely on your device.</p><progress id="bar" max="1" value="0" aria-label="Download"></progress></div>
+          <div class="coach-id" title="Magpie, the poker engine"><div class="coach-avatar" data-avatar="magpie"></div><span class="coach-name">Magpie</span></div>
+          <div class="bubble" aria-live="polite"><p>I'm <b>Magpie</b>, the poker engine. I'm downloading what I learned in training (8 MB). After that I play entirely on your device.</p><progress id="bar" max="1" value="0" aria-label="Download"></progress></div>
         </div>
         <div class="more"></div>
       </section>
       <section class="view" id="bjPanel" data-game="blackjack" hidden>
         <div class="coach">
-          <div class="coach-id" title="Rookie, your coach"><div class="coach-avatar" data-avatar></div><span class="coach-name">Rookie</span></div>
-          <div class="bubble" aria-live="polite"><p>Waking Jackdaw, the blackjack engine…</p></div>
+          <div class="coach-id" title="Jackdaw, the blackjack engine"><div class="coach-avatar" data-avatar="jackdaw"></div><span class="coach-name">Jackdaw</span></div>
+          <div class="bubble" aria-live="polite"><p>I'm <b>Jackdaw</b>, the blackjack engine. Just waking up…</p></div>
         </div>
         <div class="more"></div>
       </section>

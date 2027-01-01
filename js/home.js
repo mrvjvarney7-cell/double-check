@@ -1,5 +1,7 @@
-// home.js - the front door needs only the colours the visitor chose.
+// home.js - the front door and the engines page: the three birds, and the colours the visitor chose.
 
 import { applyAppTheme } from './look/themes.js';
+import { fillBirds } from './look/birds.js';
 
-applyAppTheme();
+if (document.body.classList.contains('home')) applyAppTheme();
+fillBirds();
