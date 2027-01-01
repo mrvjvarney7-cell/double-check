@@ -6,20 +6,81 @@
 <title>Chess · Double Check</title>
 <meta name="description" content="Turn your chess games into a narrated show: Rookie plays them on the board and explains the big moments. Then retry your mistakes. Free, no account, for Chess.com and Lichess games.">
 <link rel="canonical" href="https://mrvjvarney7-cell.github.io/rookery-review/chess.html">
-<meta name="theme-color" content="#1e0609">
-<link rel="icon" id="favicon" href="data:,">
+<meta name="theme-color" content="#2a0a11">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
+<script type="module" src="js/app.js"></script>
+<link rel="modulepreload" href="js/look/board.js">
+<link rel="modulepreload" href="js/look/graph.js">
+<link rel="modulepreload" href="js/look/themes.js">
+<link rel="modulepreload" href="js/look/settings.js">
+<link rel="modulepreload" href="js/engine/score.js">
+<link rel="modulepreload" href="js/engine/engine.js">
+<link rel="modulepreload" href="js/chess/words.js">
+<link rel="modulepreload" href="js/look/icons.js">
+<link rel="modulepreload" href="js/ui/state.js">
+<link rel="modulepreload" href="js/ui/position.js">
+<link rel="modulepreload" href="js/ui/nav.js">
+<link rel="modulepreload" href="js/ui/reviewRun.js">
+<link rel="modulepreload" href="js/ui/playMode.js">
+<link rel="modulepreload" href="js/ui/tv.js">
+<link rel="modulepreload" href="js/ui/gamesView.js">
+<link rel="modulepreload" href="js/ui/retry.js">
+<link rel="modulepreload" href="js/ui/live.js">
+<link rel="modulepreload" href="js/ui/explainView.js">
+<link rel="modulepreload" href="js/ui/boardPanel.js">
+<link rel="modulepreload" href="js/ui/moveList.js">
+<link rel="modulepreload" href="js/ui/summaryView.js">
+<link rel="modulepreload" href="js/ui/clockView.js">
+<link rel="modulepreload" href="js/ui/soundButton.js">
+<link rel="modulepreload" href="js/ui/dom.js">
+<link rel="modulepreload" href="js/look/pieces.js">
+<link rel="modulepreload" href="js/look/backdrops.js">
+<link rel="modulepreload" href="js/chess/chess.js">
+<link rel="modulepreload" href="js/chess/pgn.js">
+<link rel="modulepreload" href="js/engine/engines.js">
+<link rel="modulepreload" href="js/look/sounds.js">
+<link rel="modulepreload" href="js/look/reactions.js">
+<link rel="modulepreload" href="js/ui/coach.js">
+<link rel="modulepreload" href="js/ui/mateSound.js">
+<link rel="modulepreload" href="js/ui/lineReview.js">
+<link rel="modulepreload" href="js/review/secondLook.js">
+<link rel="modulepreload" href="js/chess/games.js">
+<link rel="modulepreload" href="js/review/openings.js">
+<link rel="modulepreload" href="js/review/classes.js">
+<link rel="modulepreload" href="js/ui/session.js">
+<link rel="modulepreload" href="js/review/liveReview.js">
+<link rel="modulepreload" href="js/review/traps.js">
+<link rel="modulepreload" href="js/rookie/show.js">
+<link rel="modulepreload" href="js/rookie/phrases.js">
+<link rel="modulepreload" href="js/look/voice.js">
+<link rel="modulepreload" href="js/look/alice.js">
+<link rel="modulepreload" href="js/look/aliceFiles.js">
+<link rel="modulepreload" href="js/rookie/rookie.js">
+<link rel="modulepreload" href="js/rookie/explain.js">
+<link rel="modulepreload" href="js/chess/clocks.js">
+<link rel="modulepreload" href="js/chess/fen.js">
+<link rel="modulepreload" href="js/review/exchange.js">
+<link rel="modulepreload" href="js/review/analysis.js">
+<link rel="modulepreload" href="js/rookie/spoken.js">
+<link rel="modulepreload" href="js/rookie/why.js">
+<link rel="modulepreload" href="js/rookie/openingTalk.js">
+<link rel="modulepreload" href="js/rookie/story.js">
+<link rel="modulepreload" href="js/rookie/mainline.js">
+<link rel="modulepreload" href="js/review/comments.js">
 </head>
 <body class="at-start">
 <header class="topbar">
   <a class="brand" href="./" title="Home">
-    <span class="brand-logo" id="brandLogo"></span>
-    <span class="brand-name">Double <b>Check</b></span>
+    <img class="brand-logo" src="art/logo.svg" width="28" height="28" alt="">
+    <span class="brand-name">Double Check</span>
   </a>
   <nav class="games" aria-label="Games">
     <a href="chess.html" aria-current="page">Chess</a><a href="cards.html#poker">Poker</a><a href="cards.html#blackjack">Blackjack</a>
   </nav>
-  <a class="brand-tag" href="engine.html">Powered by <span data-engine-name>Rookery2</span></a>
+  <a class="brand-tag" href="engine.html"><span data-engine-name>Rookery</span> engine</a>
   <span class="topbar-spacer"></span>
   <button type="button" class="sound-btn" id="soundBtn" title="Move sounds on (M)" aria-label="Move sounds" aria-pressed="true">
     <svg class="snd-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg>
@@ -46,7 +107,6 @@
 
   <aside class="panel" aria-label="Analysis">
     <div class="panel-head">
-      <span class="panel-head-icon" id="headIcon"></span>
       <h1 id="panelTitle" tabindex="-1">Analyse a game</h1>
       <span class="spacer"></span>
       <button type="button" class="btn-ghost" id="takeBackBtn" title="Take back the last move" hidden>Take back</button>
@@ -118,7 +178,7 @@
           </div>
           <div class="progress" id="progressBar" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="progressFill"></div></div>
           <div class="progress-sub">
-            <span id="progressSub"><span data-engine-name>Rookery2</span> is analysing each position.</span>
+            <span id="progressSub"><span data-engine-name>Rookery</span> is analysing each position.</span>
             <button type="button" class="btn-secondary btn-small" id="cancelBtn">Cancel</button>
           </div>
         </div>
@@ -200,12 +260,11 @@
 </main>
 
 <footer class="site-foot">
-  Powered by <a href="engine.html" data-engine-name>Rookery2</a>, a chess engine written from scratch and rated about 2880 in blitz on Lichess.
+  Powered by <a href="engine.html" data-engine-name>Rookery</a>, a chess engine written from scratch and rated about 2880 in blitz on Lichess.
   Analysis runs in your browser. Not affiliated with Chess.com or Lichess.
   <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="credits.html">Credits</a> · <a href="engine.html">The engines</a>
 </footer>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="js/app.js"></script>
 </body>
 </html>

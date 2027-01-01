@@ -1,4 +1,4 @@
-// worker.js - Web Worker that runs Rookery2 (rookery2.wasm, a WASI module).
+// worker.js - Web Worker that runs Rookery (rookery.wasm, a WASI module).
 //
 // The page sends the compiled WebAssembly.Module first, then UCI commands as strings; every
 // line the engine prints comes back as a string. A search blocks this worker until its

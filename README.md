@@ -4,7 +4,7 @@ Chess, poker and blackjack, reviewed. Three games share one coach, Rookie, and o
 well, whatever the result? `index.html` is the front door, `chess.html` is chess and `cards.html` is poker and blackjack. (The repository and the
 address still have the site's first name, Rookery Review.)
 
-**Chess:** game review in the browser with Rookery2 (WebAssembly). Paste a PGN or load
+**Chess:** game review in the browser with Rookery (WebAssembly). Paste a PGN or load
 recent games by Chess.com / Lichess username, and every move is classified (Stunner,
 Sharp, Top move, Strong, Solid, Sly, Theory, Inaccuracy, Mistake, Missed chance, Blunder), with accuracy,
 an estimated game rating, an eval graph and live engine lines. Rookie the rook coaches: she
@@ -26,7 +26,7 @@ finished hand keeps the result apart from how well it was played, and mistakes c
 It is a static site: no server, no build step.
 
 The start screen has one field (a username) and one demo (a sample show); pasting a game, playing
-moves and the analysis depth are under "More ways to start". `engine.html` says what Rookery2 is and how
+moves and the analysis depth are under "More ways to start". `engine.html` says what Rookery is and how
 strong: update its Lichess rating there and in the footer of `chess.html` now and then,
 and measure its comparison with Stockfish again after an engine upgrade.
 
@@ -50,16 +50,16 @@ Playwright, as CI does.
 | Folder | What lives there |
 |---|---|
 | `js/chess/` | Rules and notation: `fen.js`, `chess.js` (`Board`: moves, SAN, perft), `pgn.js`, `words.js` (English for moves), `clocks.js` (time left, time per move), `games.js` (Chess.com / Lichess) |
-| `js/engine/` | `engine.js` (`Engine`, `runReview`), `worker.js` + `rookery2.wasm` (the engine in its Web Worker), `engines.js` (the page's workers), `score.js` (win%, score text) |
+| `js/engine/` | `engine.js` (`Engine`, `runReview`), `worker.js` + `rookery.wasm` (the engine in its Web Worker), `engines.js` (the page's workers), `score.js` (win%, score text) |
 | `js/review/` | `analysis.js` (classification, accuracy), `liveReview.js` (a game still being played), `secondLook.js` (a deeper search of sacrifices marked as errors), `traps.js` (does the tempting capture backfire?), `classes.js`, `comments.js`, `exchange.js`, `openings.js` + `data/openings.txt` |
 | `js/rookie/` | `rookie.js` (notes, retry rules), `show.js` (the RookieTV script), `phrases.js` (Rookie's lines), `openingTalk.js` (openings and sidelines), `why.js` (what moves do and what went wrong), `spoken.js` (moves and names read aloud), `explain.js` + `mainline.js` (Explain tab) |
-| `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `table.js` (cards, Rookie's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
-| `js/look/` | `art.js` (cards, chips, logo), `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
+| `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `motion.js` (dealing and everything that moves), `table.js` (Rookie's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
+| `js/look/` | `art.js` (cards, chips), `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
 | `js/ui/` | `state.js`, `position.js`, `session.js` (what a refresh keeps), `nav.js`, `reviewRun.js`, `playMode.js`, `lineReview.js` (labels side-line moves), `tv.js` (RookieTV) and one module per panel (`boardPanel`, `coach`, `retry`, `moveList`, `live`, `mateSound`, `explainView`, `summaryView`, `clockView`, `gamesView`) |
 
 ## The engine
 
-`js/engine/rookery2.wasm` (1.2 MB) is Rookery2 with its net6 network, built from the Rookery engine repository:
+`js/engine/rookery.wasm` (1.2 MB) is Rookery with its net6 network, built from the Rookery engine repository:
 
 ```
 cd web && cargo build --release     # needs: rustup target add wasm32-wasip1
@@ -90,7 +90,7 @@ GitHub Pages on every push to `main`. In the repository settings, set Pages > So
 
 ## Credits
 
-Analysis by [Rookery2](https://lichess.org/@/Rookery2). The 21 piece sets in `pieces/` are
+Analysis by [Rookery](https://lichess.org/@/Rookery2). The 21 piece sets in `pieces/` are
 open-licensed artwork from the [Lichess project](https://github.com/lichess-org/lila), each under its
 own licence: see `credits.html` and `pieces/README.md`. The site is non-commercial, which the CC BY-NC-SA piece sets require. Accuracy uses Lichess's public formula; the
 rest is original.

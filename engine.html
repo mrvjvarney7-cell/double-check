@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The engines · Double Check</title>
-<meta name="description" content="The three engines behind Double Check, all written from scratch: Rookery2 for chess, Magpie for poker and Jackdaw for blackjack.">
+<meta name="description" content="The three engines behind Double Check, all written from scratch: Rookery for chess, Magpie for poker and Jackdaw for blackjack.">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
@@ -14,13 +14,13 @@
 
   <p>Each game has an engine of its own, written from scratch in Rust and named after a bird of the crow family.</p>
   <ul>
-    <li><a href="#rookery2"><b>Rookery2</b></a> plays chess. It learned from its own games.</li>
+    <li><a href="#rookery"><b>Rookery</b></a> plays chess. It learned from its own games.</li>
     <li><a href="#magpie"><b>Magpie</b></a> plays poker. It practised against itself.</li>
     <li><a href="#jackdaw"><b>Jackdaw</b></a> plays blackjack. It counts every card and does the sums.</li>
   </ul>
 
-  <h2 id="rookery2">Rookery2: chess</h2>
-  <p>Rookery2 is this site's own chess engine. It is written from scratch in Rust: not a copy or a version of Stockfish or any
+  <h2 id="rookery">Rookery: chess</h2>
+  <p>Rookery is this site's own chess engine. It is written from scratch in Rust: not a copy or a version of Stockfish or any
   other engine. It judges positions with a neural network trained only on games the engine played against itself.</p>
 
   <h2>How strong it is</h2>
@@ -31,27 +31,27 @@
   looks at each position to a fixed depth: 18 half-moves unless you choose another. Lines with checks and captures are followed further.</p>
 
   <h2 id="check">How it compares with Stockfish</h2>
-  <p>In December 2026 we had Rookery2 review 20 public Lichess games on the Standard setting, by players rated from about 750
+  <p>In December 2026 we had Rookery review 20 public Lichess games on the Standard setting, by players rated from about 750
   to 2100, and Stockfish 18 judge the same positions, searching a million positions for each. Opening theory and forced moves
   are left out of the first two rows, and opening theory out of the others.</p>
   <table>
     <tbody>
       <tr><th scope="row">Same best move</th><td>735 of 1,125 positions (65%)</td></tr>
-      <tr><th scope="row">Rookery2's choice as good, or nearly</th><td>1,112 of 1,125 (99%): by Stockfish's count it gave up less than 5% of the winning chances</td></tr>
-      <tr><th scope="row">Stockfish's blunders that Rookery2 marked as errors</th><td>42 of 42, and 40 of them as blunders</td></tr>
-      <tr><th scope="row">Rookery2's blunders that Stockfish marked as errors</th><td>57 of 57, and 40 of them as blunders</td></tr>
-      <tr><th scope="row">All of Stockfish's errors, from inaccuracy up, that Rookery2 marked too</th><td>217 of 245 (89%)</td></tr>
-      <tr><th scope="row">All of Rookery2's errors that Stockfish marked too</th><td>217 of 266 (82%)</td></tr>
+      <tr><th scope="row">Rookery's choice as good, or nearly</th><td>1,112 of 1,125 (99%): by Stockfish's count it gave up less than 5% of the winning chances</td></tr>
+      <tr><th scope="row">Stockfish's blunders that Rookery marked as errors</th><td>42 of 42, and 40 of them as blunders</td></tr>
+      <tr><th scope="row">Rookery's blunders that Stockfish marked as errors</th><td>57 of 57, and 40 of them as blunders</td></tr>
+      <tr><th scope="row">All of Stockfish's errors, from inaccuracy up, that Rookery marked too</th><td>217 of 245 (89%)</td></tr>
+      <tr><th scope="row">All of Rookery's errors that Stockfish marked too</th><td>217 of 266 (82%)</td></tr>
       <tr><th scope="row">Exactly the same label</th><td>710 of 1,154 moves (62%)</td></tr>
     </tbody>
   </table>
-  <p>So: when it says blunder, something did go wrong. An inaccuracy is often a close call, and Rookery2 is a little
+  <p>So: when it says blunder, something did go wrong. An inaccuracy is often a close call, and Rookery is a little
   stricter than Stockfish. Neighbouring labels, such as Top move and Strong, often swap. Half the accuracy scores
   were within about 3 points of each other and the furthest were 12 apart, so don't read much into small differences. Both engines' labels came from this site's own
   rules, without the second look described below. Twenty games is a small test.</p>
 
   <h2>Why not Stockfish?</h2>
-  <p>Stockfish is stronger, and if the two disagree about a position, trust Stockfish. Rookery2 is here because it is our own
+  <p>Stockfish is stronger, and if the two disagree about a position, trust Stockfish. Rookery is here because it is our own
   work. It is there to find what decided a game between people, such as a lost piece, a missed tactic or a mate, more than to
   settle a close call between two good moves.</p>
 
@@ -78,7 +78,7 @@
   <h2>Who is who</h2>
   <ul>
     <li><b>Double Check</b> is this site.</li>
-    <li><b>Rookery2</b>, <b>Magpie</b> and <b>Jackdaw</b> are the engines that do the analysis.</li>
+    <li><b>Rookery</b>, <b>Magpie</b> and <b>Jackdaw</b> are the engines that do the analysis.</li>
     <li><b>Rookie</b> is the bird, your coach. She puts what they found into words.</li>
     <li><b>RookieTV</b> is her show: your whole game, played on the board and talked through.</li>
     <li><b>Alice</b> is a natural voice for Rookie that you can download, on computers that can run her.</li>

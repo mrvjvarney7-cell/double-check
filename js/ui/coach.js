@@ -2,7 +2,7 @@
 // on the shown move, side-line notes and (retry.js) the retry challenge.
 
 import { CLASS_PHRASE, RETRY_CLASSES, NO_BETTER_MOVE } from '../review/classes.js';
-import { icon, uiIcon, classTextOnWhite } from '../look/icons.js';
+import { icon, uiIcon, classText } from '../look/icons.js';
 import { SIDE } from '../chess/words.js';
 import { clocksOf, longThinks, wholeTime } from '../chess/clocks.js';
 import { ENGINE_NAME } from '../engine/engine.js';
@@ -29,7 +29,7 @@ const acc = (p) => (typeof p.accuracy === 'number' ? p.accuracy.toFixed(1) : 'â€
 /** Class, comment and best line of a classified move. */
 function reviewedMove(rm, extra = '') {
   const cls = rm.classification;
-  const head = `${icon(cls, 24)}<span class="bh-title"><b style="color:${classTextOnWhite(cls)}">${esc(rm.san)}</b> ${esc(CLASS_PHRASE[cls])}</span>`
+  const head = `${icon(cls, 24)}<span class="bh-title"><b style="color:${classText(cls)}">${esc(rm.san)}</b> ${esc(CLASS_PHRASE[cls])}</span>`
     + `<span class="spacer"></span>${chip(rm.scoreAfter)}`;
   if (rm.bestSan && rm.bestUci !== rm.uci && !NO_BETTER_MOVE.has(cls)) extra += bestLineHtml(rm.bestPvSan.length ? rm.bestPvSan : [rm.bestSan]);
   return { head, extra };

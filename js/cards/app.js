@@ -1,8 +1,7 @@
 // app.js - entry point of cards.html: poker and blackjack, one at a time, chosen by #poker or
 // #blackjack. Each game starts the first time it is opened and keeps its place after that.
 
-import { logoSvg } from '../look/art.js';
-import { icon, coachSvg, svgUrl } from '../look/icons.js';
+import { coachSvg } from '../look/icons.js';
 import { getSetting } from '../look/settings.js';
 import { initThemes } from '../look/themes.js';
 import { $, keepLayoutInWindow } from '../ui/dom.js';
@@ -19,7 +18,7 @@ let game = '', busy = true;
 /** The top bar: which game's engine this is, and whether it is working. */
 function drawStatus() {
   const { engine } = GAMES[game];
-  $('engineTag').textContent = `Powered by ${engine}`;
+  $('engineTag').textContent = `${engine} engine`;
   $('engineTag').href = `engine.html#${engine.toLowerCase()}`;
   $('engineStatus').dataset.state = busy ? 'busy' : 'ready';
   $('engineStatusText').textContent = `${engine} ${busy ? 'thinking' : 'ready'}`;
@@ -37,8 +36,7 @@ function open() {
   $('panelTitle').textContent = GAMES[game].title;
   document.title = `${GAMES[game].title} · Double Check`;
   drawStatus();
-  $('score').textContent = '';
-  scrollTo(0, 0);
+  $('score').textContent = ''; $('score')._n = undefined;
   const name = game;
   if (!started.has(name)) { started.add(name); GAMES[name].start(() => game === name); } else GAMES[name].show();
 }
@@ -51,9 +49,6 @@ function bindCoach() {
 }
 
 keepLayoutInWindow();
-$('brandLogo').innerHTML = logoSvg(30);
-$('headIcon').innerHTML = icon('best', 22);
-$('favicon').href = svgUrl(logoSvg(32));
 for (const el of document.querySelectorAll('[data-avatar]')) el.innerHTML = coachSvg(52);
 initThemes($('themeBtn'), { onPieceSet: () => {} });
 bindSoundButton();

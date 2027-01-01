@@ -63,3 +63,19 @@ test('pages: chess and cards carry the same switch between the games', async () 
   const tiles = [...(await load('index.html')).querySelectorAll('.tile')].map((a) => a.getAttribute('href')).join();
   assert(tiles === 'chess.html,cards.html#poker,cards.html#blackjack', 'a tile for each game');
 });
+
+test('pages: every module a page needs is asked for at once, not one import at a time', async () => {
+  for (const [page, entry] of [['chess.html', 'js/app.js'], ['cards.html', 'js/cards/app.js']]) {
+    const root = new URL('../', import.meta.url), seen = new Set(), todo = [new URL(entry, root).href];
+    while (todo.length) {
+      const url = todo.pop();
+      if (seen.has(url)) continue;
+      seen.add(url);
+      const src = await (await fetch(url)).text();
+      for (const [, path] of src.matchAll(/^\s*(?:import|export)\b[^;]*?from\s+'(\.[^']+)'/gm)) todo.push(new URL(path, url).href);
+    }
+    seen.delete(new URL(entry, root).href);
+    const listed = [...(await load(page)).querySelectorAll('link[rel="modulepreload"]')].map((l) => new URL(l.getAttribute('href'), root).href);
+    assert(listed.length === seen.size && listed.every((u) => seen.has(u)), `${page}: the modulepreload list is out of date`);
+  }
+}, { timeout: 30000 });

@@ -9,7 +9,7 @@ import { PIECE_SETS, DEFAULT_SET, pieceUrl, preloadSet } from './pieces.js';
 import { getSettings, setSettings, SETTING_DEFAULTS } from './settings.js';
 
 export const BOARD_THEMES = {
-  mahogany: { name: 'Mahogany', light: '#f0dfc2', dark: '#96443a', hl: 'rgba(240, 186, 62, .6)' },
+  mahogany: { name: 'Mahogany', light: '#eadbc2', dark: '#8b443b', hl: 'rgba(226, 178, 88, .6)' },
   plum:     { name: 'Plum',     light: '#efe6d8', dark: '#8c7096', hl: 'rgba(240, 176, 48, .55)' },
   brown:    { name: 'Brown',    light: '#f0d9b5', dark: '#b58863', hl: 'rgba(205, 210, 106, .75)' },
   walnut:   { name: 'Walnut',   light: '#e6c99f', dark: '#8b5a3c', hl: 'rgba(222, 214, 92, .7)' },
@@ -23,7 +23,7 @@ export const BOARD_THEMES = {
 };
 
 export const APP_THEMES = {
-  casino:   { name: 'Casino',   bg: '#2f090f', panel: '#200609', panel2: '#150305', panel3: '#52151f' },
+  casino:   { name: 'Casino',   bg: '#2a0a11', panel: '#1c070b', panel2: '#120406', panel3: '#3a131b' },
   plum:     { name: 'Plum',     bg: '#26222f', panel: '#1d1a25', panel2: '#15131b', panel3: '#37324a' },
   midnight: { name: 'Midnight', bg: '#1c2130', panel: '#161a26', panel2: '#11141d', panel3: '#283043' },
   graphite: { name: 'Graphite', bg: '#2a2a2a', panel: '#202020', panel2: '#191919', panel3: '#353535' },
@@ -32,8 +32,8 @@ export const APP_THEMES = {
 
 /** Card table felts; 'house' leaves each table its own (cards.css). */
 export const FELTS = {
-  house: { name: 'House', color: '' }, red: { name: 'Red', color: '#8f1226' }, green: { name: 'Green', color: '#0e5a3b' },
-  blue:  { name: 'Blue', color: '#173f74' }, black: { name: 'Black', color: '#2a2527' },
+  house: { name: 'House', color: '' }, red: { name: 'Red', color: '#610d1b' }, green: { name: 'Green', color: '#0e4534' },
+  blue:  { name: 'Blue', color: '#16345c' }, black: { name: 'Black', color: '#221e20' },
 };
 
 /** The settings this menu chooses; Reset puts only these back. */
@@ -95,7 +95,7 @@ function buildMenu(menu) {
     </button>`).join('');
   const feltItems = Object.entries(FELTS).map(([k, t]) => `
     <button type="button" class="th-opt" data-kind="felt" data-key="${k}" title="${t.name}">
-      <span class="th-app-sw" style="--a:${t.color || '#8f1226'};--b:${t.color || '#0e5a3b'}"></span>
+      <span class="th-app-sw" style="--a:${t.color || '#610d1b'};--b:${t.color || '#0e4534'}"></span>
       <span class="th-name">${t.name}</span>
     </button>`).join('');
   const backdropItems = Object.entries(BACKDROPS).map(([k, t]) => `

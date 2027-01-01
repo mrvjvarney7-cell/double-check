@@ -1,6 +1,6 @@
 # Double Check: guide for Claude
 
-A static site that reviews chess games with the Rookery2 engine, and coaches poker and blackjack with
+A static site that reviews chess games with the Rookery engine, and coaches poker and blackjack with
 engines of their own, all as WebAssembly in the visitor's browser. No server, no build step, no dependencies. This repository and the site are **public**:
 never put personal details, private paths or tokens in it.
 
@@ -11,7 +11,7 @@ Read `README.md` first: it has the code map, the engine and the deploy.
 - **A push to `main` goes live.** Commit locally as work is finished and ask before every push.
 - Ask before adding a download, a library or an outside service.
 - LF line endings, plain ES modules, short comments that say why.
-- Artwork and voices need a licence that allows this use and an entry in `credits.html`.
+- Artwork, fonts and voices need a licence that allows this use and an entry in `credits.html`.
 - A new saved setting: add it to `SETTING_DEFAULTS`, mention it in `privacy.html` and update the
   test that lists the settings.
 
@@ -36,12 +36,17 @@ python -m http.server 8000 --bind 127.0.0.1
   combined: chess measures winning chances, poker chips, blackjack a share of the bet. `index.html` is the front door,
   with a tile for each game.
 - **Cards are play money only.** No real-money features, links to casinos or adverts for them.
-- **Engines** are named by game, all crows: Rookery2 (chess), Magpie (poker), Jackdaw (blackjack). The last two
+- **Engines** are named by game, all crows: Rookery (chess), Magpie (poker), Jackdaw (blackjack). The last two
   share one WebAssembly file, whose notes say "the engine"; `poker.js` puts the name in.
-- **The look** is a red, luxurious casino: claret rooms, brass, mahogany, felt and ivory cards. Cards, chips and
-  the logo (a chip with a chessboard rim and two ticks) are drawn in `js/look/art.js`. Keep text contrast at 4.5 or more.
+- **The look** is a quiet, expensive casino: flat dark claret, ivory type, one muted brass, hairlines and space.
+  No wallpaper, gold gradients, bevels or glows: an earlier version had them and looked cheap. Gloock for headings and card
+  ranks, Figtree for text. Cards and chips are drawn in `js/look/art.js`; the logo is `art/logo.svg`, a spade with a pawn cut
+  out of it. The front page's pictures were rendered for this site. Keep text contrast at 4.5 or more.
+- **Nothing jumps.** On the card tables elements stay and only what changed moves, with transform and opacity
+  (`js/cards/motion.js`). The table and the buttons keep their size, and on a phone only Rookie's words scroll.
+- **New module?** Add it to the page's `modulepreload` list (a test compares them).
 - **Rookie** is the rook (the bird) who coaches; "she". She calls the players White and Black, but
-  names top engines, and calls the site's own engine Rookery and treats it as hers.
+  names top engines, and calls the site's own engine Rookery and treats it as hers. Its Lichess account is still called Rookery2.
 - **RookieTV** has one show length. She shows what goes wrong on the board, not only in words, talks
   about sidelines only once the opening is under way, and doesn't count out faraway mates.
 - **Voices:** the browser's own, or Alice (Kokoro), a 185 MB download the visitor chooses. It is kept

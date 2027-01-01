@@ -5,21 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poker and blackjack · Double Check</title>
 <meta name="description" content="Play heads-up poker or blackjack for play money, and Rookie grades every decision, whatever the cards do. Then retry your mistakes. Free, no account.">
-<meta name="theme-color" content="#1e0609">
-<link rel="icon" id="favicon" href="data:,">
+<meta name="theme-color" content="#2a0a11">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="cards.css">
+<script type="module" src="js/cards/app.js"></script>
+<link rel="modulepreload" href="js/look/icons.js">
+<link rel="modulepreload" href="js/look/settings.js">
+<link rel="modulepreload" href="js/look/themes.js">
+<link rel="modulepreload" href="js/ui/dom.js">
+<link rel="modulepreload" href="js/ui/soundButton.js">
+<link rel="modulepreload" href="js/cards/engine.js">
+<link rel="modulepreload" href="js/cards/table.js">
+<link rel="modulepreload" href="js/cards/poker.js">
+<link rel="modulepreload" href="js/cards/blackjack.js">
+<link rel="modulepreload" href="js/look/pieces.js">
+<link rel="modulepreload" href="js/look/backdrops.js">
+<link rel="modulepreload" href="js/engine/score.js">
+<link rel="modulepreload" href="js/look/sounds.js">
+<link rel="modulepreload" href="js/look/reactions.js">
+<link rel="modulepreload" href="js/cards/motion.js">
+<link rel="modulepreload" href="js/cards/grades.js">
+<link rel="modulepreload" href="js/look/art.js">
+<link rel="modulepreload" href="js/chess/words.js">
+<link rel="modulepreload" href="js/review/classes.js">
 </head>
 <body class="cards-page">
 <header class="topbar">
   <a class="brand" href="./" title="Home">
-    <span class="brand-logo" id="brandLogo"></span>
-    <span class="brand-name">Double <b>Check</b></span>
+    <img class="brand-logo" src="art/logo.svg" width="28" height="28" alt="">
+    <span class="brand-name">Double Check</span>
   </a>
   <nav class="games" aria-label="Games">
     <a href="chess.html">Chess</a><a href="cards.html#poker">Poker</a><a href="cards.html#blackjack">Blackjack</a>
   </nav>
-  <a class="brand-tag" id="engineTag" href="engine.html#magpie">Powered by Magpie</a>
+  <a class="brand-tag" id="engineTag" href="engine.html#magpie">Magpie engine</a>
   <span class="topbar-spacer"></span>
   <button type="button" class="sound-btn" id="soundBtn" title="Sounds on (M)" aria-label="Sounds" aria-pressed="true">
     <svg class="snd-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg>
@@ -34,9 +56,9 @@
 
 <main class="layout">
   <section class="table poker" data-game="poker" aria-label="Poker table">
-    <div class="seat" id="engine"><div class="who"><b>Magpie</b></div><div class="cards"></div><div class="say"></div></div>
-    <div><div class="cards" id="cards"></div><div id="pot">&nbsp;</div></div>
-    <div class="seat" id="you"><div class="who"><b>You</b></div><div class="cards"></div><div class="say"></div></div>
+    <div class="seat" id="engine"><div class="who"><b>Magpie<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
+    <div><div class="cards" id="cards"></div><div id="pot"><span class="chips"></span><span class="sum"></span></div></div>
+    <div class="seat" id="you"><div class="who"><b>You<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
   </section>
   <section class="table blackjack" data-game="blackjack" aria-label="Blackjack table" hidden>
     <div class="hand" id="dealer"><span>Dealer</span><div class="cards"></div></div>
@@ -46,7 +68,6 @@
 
   <aside class="panel" aria-label="Coach and controls">
     <div class="panel-head">
-      <span class="panel-head-icon" id="headIcon"></span>
       <h1 id="panelTitle">Poker</h1>
       <span class="spacer"></span>
       <span id="score"></span>
@@ -68,12 +89,13 @@
         </div>
         <div class="more"></div>
       </section>
+      <p class="fine">Play money only: nothing here can be won, lost or bought. Your chips and scores stay on this device. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="credits.html">Credits</a></p>
     </div>
 
     <div class="panel-foot">
       <div class="acts" data-game="poker">
         <div id="sizes" class="nav-row" hidden></div>
-        <div id="slide" hidden><button type="button" class="btn-secondary" id="less" aria-label="Smaller bet">−</button><input id="size" type="range" min="0" max="1000" aria-label="Bet size"><button type="button" class="btn-secondary" id="more" aria-label="Bigger bet">+</button></div>
+        <div id="slide" hidden><button type="button" class="btn-secondary" id="less" aria-label="Smaller bet">−</button><input id="size" type="range" min="0" max="1000" aria-label="Bet size"><button type="button" class="btn-secondary" id="more" aria-label="Bigger bet">+</button><button type="button" class="btn-secondary" id="sizesBack">Sizes</button></div>
         <div id="main" class="choices three" hidden><button type="button" class="btn-secondary" id="fold">Fold</button><button type="button" class="btn-secondary" id="call">Check</button><button type="button" class="btn-secondary" id="raise">Bet</button></div>
         <button type="button" id="next" class="btn-primary btn-big" hidden>Next hand</button>
       </div>
@@ -93,7 +115,5 @@
   Play money only: nothing here can be won, lost or bought. The engines run in your browser, and your chips and scores stay on this device.
   <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="credits.html">Credits</a> · <a href="engine.html#cards">The engines</a>
 </footer>
-
-<script type="module" src="js/cards/app.js"></script>
 </body>
 </html>

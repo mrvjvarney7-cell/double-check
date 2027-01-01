@@ -1,4 +1,4 @@
-// live.js - Rookery2's live lines for the shown position (Moves tab, side lines, Explain tab)
+// live.js - Rookery's live lines for the shown position (Moves tab, side lines, Explain tab)
 // and the engine status in the header.
 
 import { S, engines } from './state.js';

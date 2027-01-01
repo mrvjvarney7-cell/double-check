@@ -1,5 +1,5 @@
 // playMode.js - playing a game through by hand: both sides' moves are made on the board, and
-// each one is checked by Rookery2 and classified while the game goes on.
+// each one is checked by Rookery and classified while the game goes on.
 //
 // S.play = {evals: evaluation of each position (evalPosition), ctrl: AbortController of the
 //           running search or null, at: the position it is searching, ready: engine told of

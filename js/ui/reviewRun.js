@@ -1,5 +1,5 @@
 // reviewRun.js - the start screen and the review itself: previewing the pasted PGN, running
-// Rookery2 over every position, classifying the moves, cancelling and starting again.
+// Rookery over every position, classifying the moves, cancelling and starting again.
 
 import { STARTPOS } from '../chess/chess.js';
 import { parsePgn } from '../chess/pgn.js';

@@ -16,8 +16,7 @@ import { getSetting } from './look/settings.js';
 import { formatScore } from './engine/score.js';
 import { ENGINE_NAME } from './engine/engine.js';
 import { moveLabel } from './chess/words.js';
-import { icon, uiIcon, coachSvg, svgUrl } from './look/icons.js';
-import { logoSvg } from './look/art.js';
+import { uiIcon, coachSvg } from './look/icons.js';
 import { S, stage } from './ui/state.js';
 import { totalPlies, scoreAt } from './ui/position.js';
 import { goTo, prev, next, backToGame, showLineMove, playMove, playLine, flip, toggleBest, setTab } from './ui/nav.js';
@@ -50,9 +49,6 @@ function createStage() {
 }
 
 function drawIcons() {
-  $('brandLogo').innerHTML = logoSvg(30);
-  $('headIcon').innerHTML = icon('best', 22);
-  $('favicon').href = svgUrl(logoSvg(32));
   for (const el of document.querySelectorAll('[data-avatar]')) el.innerHTML = coachSvg(52);
   for (const id of ['demoBtn', 'tvBtn']) $(id).insertAdjacentHTML('afterbegin', uiIcon('play', 18));
   for (const el of document.querySelectorAll('[data-engine-name]')) el.textContent = ENGINE_NAME;

@@ -4,7 +4,8 @@ import { chip, chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { boot, call } from './engine.js';
 import { gradeOf, lesson } from './grades.js';
-import { q, wait, up1, store, coachOn, card, back, dealt, speak, toTable, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
+import { set, count, dealing, sweep } from './motion.js';
+import { q, wait, up1, store, coachOn, speak, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
 const ENGINE = 'Jackdaw';
 const RULES = [['UK', 'Dealer stands on all 17s, no hole card'], ['Las Vegas', 'Dealer hits soft 17, surrender allowed']];
@@ -19,7 +20,7 @@ const B = {
   rules: store.get('bjRules', 0), bank: store.get('bjBank', START), bet: store.get('bjBet', 20), played: 0,
   stats: store.get('bjStats', { hands: 0, good: 0, all: 0, lost: 0 }),
   count: store.get('bjCount', false), peek: false, edge: null,      // card counting: open, count shown, next hand's edge
-  seen: {},                                                         // cards already on the table, by hand
+  hands: 0, cur: 0, can: [],                                        // on the table: how many hands, the one in play, the last choices
   spots: [],                                                        // the table at each reviewed decision
 };
 let visible = () => false;
@@ -78,38 +79,71 @@ function panel() {
 }
 
 // ---- the table
-/** The gold lettering printed across the felt. */
+/** The lettering printed across the felt. */
 const printed = (rule) => `<svg viewBox="0 0 400 66"><path id="bjArc" d="M0 6Q200 70 400 6" fill="none"/><path id="bjArc2" d="M30 34Q200 86 370 34" fill="none"/>
-  <text font-size="23" letter-spacing="2.500" text-anchor="middle"><textPath href="#bjArc" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text>
+  <text font-size="21" letter-spacing="2.5" text-anchor="middle"><textPath href="#bjArc" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text>
   <text font-size="14" letter-spacing=".8" text-anchor="middle"><textPath href="#bjArc2" startOffset="50%">${rule}</textPath></text></svg>`;
 
-function draw() {
-  const v = B.v, n = v.hands.length;
-  let k = 0;
-  const fan = (key, cards, hidden) => {
-    const had = B.seen[key] || 0;
-    B.seen[key] = cards.length;
-    return cards.map((c, i) => card(c, i < had ? -1 : k++)).join('') + (hidden ? back : '');
+/** The elements of the hands: as many as `n`, and after a split the second card goes to a hand of its own. */
+function handBoxes(n) {
+  const row = q('#hands');
+  const add = (after) => {
+    const el = document.createElement('div');
+    el.className = 'hand';
+    el.innerHTML = '<div class="cards"></div><span></span><small><span class="chips"></span><span class="stake"></span></small>';
+    if (after) after.after(el); else row.append(el);
+    return el;
   };
+  if (B.hands && n === B.hands + 1) { const from = row.children[B.cur]; add(from).firstChild.append(from.firstChild.children[1]); }
+  while (row.children.length < n) add();
+  while (row.children.length > n) row.lastChild.remove();
+  return [...row.children];
+}
+
+/** Bring the table up to date; returns how long the newly dealt cards take. `instant`: no movement. */
+function draw(instant = false) {
+  const v = B.v, n = v.hands.length, over = v.done && B.over, d = dealing(q('.table.blackjack'), { instant });
   const total = (t, soft) => (t ? `${soft ? 'soft ' : ''}${t}` : '');
-  const [label, cards] = q('#dealer').children;
-  cards.className = `cards${v.dealer.length > 4 ? ' tight' : ''}`;
-  cards.innerHTML = fan('dealer', v.dealer, v.hidden) || back + back;
-  label.textContent = `Dealer ${total(v.dealerTotal, v.dealerSoft)}`;
-  q('#bjRule').innerHTML = printed(B.rules ? 'Dealer hits soft 17' : 'Dealer stands on all 17s');
+  const [label, cards] = q('#dealer').children, theirs = [...v.dealer, ...(v.hidden ? [''] : [])];
+  const boxes = handBoxes(Math.max(1, n));
+  boxes.forEach((el, i) => {
+    const h = v.hands[i], [row, sum, small] = el.children;
+    el.classList.toggle('on', n > 1 && !v.done && !v.insurance && i === v.cur);
+    row.classList.toggle('tight', n > 1 || h?.cards.length > 4);
+    d.put(row, h ? h.cards : [null, null]);
+    sum.textContent = h ? total(h.total, h.soft) : '';
+    set(small.children[0], h && !(over && h.result) ? chipsFor(B.played * h.stake, 3) : '');
+    small.children[1].textContent = !h ? '' : over && h.result ? h.result : money(B.played * h.stake);
+  });
+  cards.classList.toggle('tight', theirs.length > 4);
+  d.put(cards, theirs.length > 1 ? theirs : [...theirs, null, null].slice(0, 2));
+  // What the dealer ends with is told when the last card is down.
+  label.textContent = `Dealer ${v.done && !over ? '' : total(v.dealerTotal, v.dealerSoft)}`;
+  set(q('#bjRule'), printed(B.rules ? 'Dealer hits soft 17' : 'Dealer stands on all 17s'));
   q('#hands').className = n > 2 ? 'many' : '';
-  q('#hands').innerHTML = v.hands.map((h, i) => `<div class="hand${!v.done && !v.insurance && i === v.cur ? ' on' : ''}"><div class="cards${n > 1 || h.cards.length > 4 ? ' tight' : ''}">${fan(`${i}/${n}`, h.cards)}</div><span>${total(h.total, h.soft)}</span><small>${v.done && B.over && h.result ? h.result : `<span class="chips">${chipsFor(B.played * h.stake, 3)}</span>${money(B.played * h.stake)}`}</small></div>`).join('') || '<span>Your cards go here</span>';
+  B.hands = n; B.cur = v.cur;
   if (visible()) score();
-  q('#bjBet').hidden = retrying() || !(v.done && (B.over || !n));
-  q('#bjBtns').hidden = retrying() || v.done;
-  q('#bets').innerHTML = BETS.map((b) => `<button type="button" class="btn-secondary" data-b="${b}" aria-label="Bet ${b}" aria-pressed="${B.bet === b}">${chip(b)}</button>`).join('');
-  q('#bjDeal').textContent = `${v.left < 78 ? 'Shuffle and deal' : 'Deal'} for ${B.bet}`;
-  q('#bjBtns').innerHTML = ORDER.filter((a) => v.can.includes(a)).map((a) => `<button type="button" class="btn-secondary" data-a="${a}"${B.busy ? ' disabled' : ''}>${NAMES[a]}</button>`).join('');
+  buttons();
   if (!retrying()) panel();
-  return visible() ? dealt(k) : 0;
+  return d.run();
+}
+function buttons() {
+  const v = B.v, betting = v.done && (B.over || !v.hands.length);
+  q('#bjBet').hidden = retrying() || !betting;
+  q('#bjBtns').hidden = retrying() || betting;
+  set(q('#bets'), BETS.map((b) => `<button type="button" data-b="${b}" aria-label="Bet ${b}">${chip(b)}</button>`).join(''));
+  for (const b of document.querySelectorAll('#bets button')) b.setAttribute('aria-pressed', B.bet === +b.dataset.b);
+  for (const b of document.querySelectorAll('#bjBet button')) b.disabled = B.busy;
+  q('#bjDeal').textContent = `${v.left < 78 ? 'Shuffle and deal' : 'Deal'} for ${B.bet}`;
+  if (betting) return;
+  // Hit, stand and double are always in the same place, usable or not.
+  if (!v.done) B.can = v.can;
+  const shown = B.can.includes(5) ? [5, 6] : ORDER.filter((a) => a < 3 || (a < 5 && B.can.includes(a)));
+  set(q('#bjBtns'), shown.map((a) => `<button type="button" class="btn-secondary" data-a="${a}">${NAMES[a]}</button>`).join(''));
+  for (const b of document.querySelectorAll('#bjBtns button')) b.disabled = B.busy || v.done || !v.can.includes(+b.dataset.a);
 }
 function score() {
-  q('#score').textContent = `${money(B.bank)} chips`;
+  count(q('#score'), B.bank, (n) => `${money(n)} chips`);
   q('#score').title = `${B.stats.hands} hands played`;
 }
 
@@ -144,7 +178,7 @@ async function settle() {
 async function act(a) {
   if (B.busy || B.v.done) return;
   B.busy = true; B.hint = false;
-  document.querySelectorAll('#bjBtns button').forEach((b) => { b.disabled = true; });
+  buttons();
   if (coachOn()) { if (thinking) await thinking; else if (!B.v.advice) await call('bj_coach'); }
   const before = B.v, n = before.reviews.length;
   B.v = await call('bj_act', a);
@@ -154,18 +188,17 @@ async function act(a) {
 
 async function deal() {
   if (B.busy || !B.v.done) return;
-  B.busy = true; B.over = B.hint = B.peek = false; B.edge = null; B.seen = {}; B.spots = []; B.played = B.bet;
-  q('#bjBet').hidden = true;
-  toTable();
-  B.v = await call('bj_deal');
+  B.busy = true; B.over = B.hint = B.peek = false; B.edge = null; B.spots = []; B.played = B.bet;
+  for (const b of document.querySelectorAll('#bjBet button')) b.disabled = true;
+  [B.v] = await Promise.all([call('bj_deal'), sweep(q('.table.blackjack'), [...document.querySelectorAll('.table.blackjack .cards')])]);
   await settle();
 }
 
 async function open() {
   B.busy = true;
   B.v = await call('bj_open', B.rules);
-  B.seen = {}; B.spots = []; B.edge = null; B.peek = B.over = false; B.played = B.bet; B.busy = false;
-  draw();
+  B.spots = []; B.edge = null; B.peek = B.over = false; B.played = B.bet; B.busy = false;
+  draw(true);
 }
 
 function retry() {
@@ -173,12 +206,7 @@ function retry() {
   const items = real.reviews.map((r, i) => ({ r, spot: B.spots[i] })).filter((x) => x.spot && gradeOf(x.r).error)
     .map(({ r, spot }) => ({ r, spot, title: r.hand === 'Insurance' ? 'insurance' : r.hand, details: details(r) }));
   B.busy = true;
-  // Nothing is dealt again: every card counts as already on the table.
-  const put = (v) => {
-    B.v = v;
-    B.seen = { dealer: 99, ...Object.fromEntries(v.hands.map((_, i) => [`${i}/${v.hands.length}`, 99])) };
-    draw();
-  };
+  const put = (v) => { B.v = v; draw(true); };
   startRetry('#bjPanel', items, { engine: ENGINE, show: (x) => put(x.spot), done: () => { B.busy = false; put(real); } });
 }
 
@@ -192,6 +220,8 @@ export const blackjack = {
   show() { if (B.v) score(); },
   coachChanged() { if (B.v && !retrying()) { panel(); if (!B.busy) think(); } },
   bind() {
+    const d = dealing(q('.table.blackjack'), { instant: true });
+    d.put(q('#dealer .cards'), [null, null]); d.put(handBoxes(1)[0].firstChild, [null, null]);
     q('#bjDeal').onclick = () => guard(deal);
     q('#bjBtns').onclick = (e) => { const b = e.target.closest('button'); if (b) guard(() => act(+b.dataset.a)); };
     q('#bets').onclick = (e) => { const b = e.target.closest('button'); if (b && !B.busy) { B.bet = +b.dataset.b; store.set('bjBet', B.bet); draw(); } };

@@ -1,11 +1,11 @@
-// table.js - what both card games share: drawing cards, Rookie's panel, saved numbers, and
-// retrying a decision.
+// table.js - what both card games share: Rookie's panel, saved numbers, and retrying a decision.
+// Dealing and everything else that moves is in motion.js.
 
-import { cardFace } from '../look/art.js';
-import { icon, classText, classTextOnWhite } from '../look/icons.js';
+import { icon, classText } from '../look/icons.js';
 import { react, reactRookie } from '../look/reactions.js';
 import { playSound } from '../look/sounds.js';
 import { esc } from '../ui/dom.js';
+import { set } from './motion.js';
 import { gradeOf, goodAnswer, topOption } from './grades.js';
 
 export const q = (sel) => document.querySelector(sel);
@@ -22,39 +22,13 @@ export const store = {
 };
 export const coachOn = () => store.get('coach', true);
 
-// ---- cards
-const SUIT = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
-const STEP = 260;                 // ms between dealt cards
-
-/** A face-up card, 'Th' style; `nth` (0, 1, ...) makes it the nth newly dealt one. */
-export function card(c, nth = -1) {
-  const r = c[0] === 'T' ? '10' : c[0];
-  return `<div class="c${nth >= 0 ? ' new' : ''}" role="img" aria-label="${r} of ${SUIT[c[1]]}"${nth >= 0 ? ` style="animation-delay:${nth * STEP}ms"` : ''}>${cardFace(c)}</div>`;
-}
-export const back = '<div class="c back" role="img" aria-label="Face-down card"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 1L59 30 30 59 1 30z" fill="#5d0814" stroke="#e7c577" stroke-width="2"/><path d="M15 31l8 8 13-16M28 35l4.500 4L46 23" fill="none" stroke="#f3cf82" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
-export const slot = '<div class="c slot"></div>';
-
-/** Sound for `n` cards being dealt; resolves to how long that takes. */
-export function dealt(n) {
-  // Browsers only allow sound once the visitor has touched the page.
-  if (navigator.userActivation?.hasBeenActive ?? true) for (let i = 0; i < n; i++) setTimeout(() => playSound('move'), i * STEP);
-  return n * STEP;
-}
-
 // ---- Rookie's panel
 /** Rookie says `say` in her bubble; `more` goes under it. `panel` is '#panel' or '#bjPanel'. */
 export function speak(panel, say, more = '') {
-  q(`${panel} .bubble`).innerHTML = say;
-  q(`${panel} .more`).innerHTML = more;
-  q('.panel-body').scrollTop = 0;
-  // Bring her back up under the table if the visitor had scrolled past.
-  if (scrollY > q('.layout').offsetTop) toTable();
+  const told = set(q(`${panel} .bubble`), `<div class="said">${say}</div>`), added = set(q(`${panel} .more`), more);
+  if (told || added) q('.panel-body').scrollTop = 0;
 }
-/** Stacked layout: the table at the top of the screen, which leaves Rookie the most room. */
-export function toTable() {
-  if (innerWidth < 1000) scrollTo(0, q('.layout').offsetTop);
-}
-export const head = (title, cls) => `<div class="bubble-head">${cls ? icon(cls, 22) : ''}<span class="bh-title"${cls ? ` style="color:${classTextOnWhite(cls)}"` : ''}>${title}</span></div>`;
+export const head = (title, cls) => `<div class="bubble-head">${cls ? icon(cls, 22) : ''}<span class="bh-title"${cls ? ` style="color:${classText(cls)}"` : ''}>${title}</span></div>`;
 export const failed = (panel, e) => speak(panel, `${head('Something went wrong')}<p>${esc(e.message)}</p><p>Reload the page to try again.</p>`);
 
 /** One decision as a folded row: what it was, its badge and grade, and the details. */

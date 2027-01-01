@@ -1,4 +1,4 @@
-// engine.js - Rookery2 (WebAssembly) in a Web Worker, plus the review runner.
+// engine.js - Rookery (WebAssembly) in a Web Worker, plus the review runner.
 //
 //   const eng = new Engine();
 //   await eng.init();
@@ -8,19 +8,19 @@
 // Scores leaving this module are White's point of view (score.js), in centipawns on the
 // scale the page expects (CP_SCALE).
 // Searches are queued: one search at a time per Engine.
-// Upgrading Rookery2: README.md, "The engine".
+// Upgrading Rookery: README.md, "The engine".
 
 import { Board } from '../chess/chess.js';
 import { sanLine } from '../chess/pgn.js';
 import { terminalScore } from './score.js';
 
 /** The engine's name as the page shows it. */
-export const ENGINE_NAME = 'Rookery2';
+export const ENGINE_NAME = 'Rookery';
 
 const HASH_MB = 64;
 
 /** The win% curve, the move classes and the verdicts in words are tuned to Stockfish's
- *  centipawns. Rookery2's run about a third larger for the same position (median over 240
+ *  centipawns. Rookery's run about a third larger for the same position (median over 240
  *  positions at depth 14), so its scores are multiplied by this. */
 const CP_SCALE = 0.75;
 
@@ -31,7 +31,7 @@ let modulePromise = null;
 /** Download and compile the engine: once for all workers, again only if that failed. */
 function loadModule() {
   modulePromise ??= (async () => {
-    const r = await fetch(new URL('./rookery2.wasm', import.meta.url));
+    const r = await fetch(new URL('./rookery.wasm', import.meta.url));
     if (!r.ok) throw new Error(`${ENGINE_NAME} could not be downloaded (HTTP ${r.status})`);
     return WebAssembly.compile(await r.arrayBuffer());
   })().catch((e) => { modulePromise = null; throw e; });

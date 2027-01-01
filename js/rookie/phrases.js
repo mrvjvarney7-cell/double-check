@@ -127,7 +127,7 @@ export const PHRASES = {
   onward: ['Right, let\'s see who gets there first.', 'Keep that in mind. On we go.', 'Okay, unfreeze!', 'Now you know what to look for.', 'Let\'s see if they agree with me.', 'And back to the action.'],
 
   // ------------------------------------------------------------ things going wrong
-  mehTail: ['which isn\'t quite right', 'and that\'s a little loose', 'which is slightly off', 'and there was something better', 'which I don\'t love', 'and that\'s a bit careless', 'which gives a little something away', 'and Rookery2 frowns at that'],
+  mehTail: ['which isn\'t quite right', 'and that\'s a little loose', 'which is slightly off', 'and there was something better', 'which I don\'t love', 'and that\'s a bit careless', 'which gives a little something away', 'and Rookery frowns at that'],
   mehTailStrong: ['which surprises me a little', 'and my numbers dip a touch', 'which wouldn\'t have been my first choice', 'and I\'d have gone another way, for what that\'s worth', 'and I can\'t quite follow that one'],
   mistakeTailStrong: ['and that one puzzles me', 'which my numbers don\'t like', 'and I can\'t make that add up', 'and I didn\'t expect that at all'],
   missTailStrong: ['and I thought there was more here', 'and I expected something sharper', 'and I had my eye on something else'],
@@ -140,7 +140,7 @@ export const PHRASES = {
   hidden: ['There\'s a trick hiding in this position now.', 'It looks fine. It is not fine.', 'And there\'s a hole in it. Look closely.', 'Something has just gone very wrong for {X}, and it\'s not obvious.'],
   point: ['So here\'s what was wrong with the move before.', 'And that\'s the point.', 'Now you can see why the last move was so bad.'],
   resigns: ['And here {X} resigns, because {n}.', '{X} has seen enough and resigns: {n}.', 'And that\'s it. {X} tips the king over, because {n}.'],
-  better2: ['{n} was better.', 'I prefer {n}.', '{n} was the move.', 'Rookery2 likes {n} more.', 'I\'d have gone for {n}.', '{n} was stronger.'],
+  better2: ['{n} was better.', 'I prefer {n}.', '{n} was the move.', 'Rookery likes {n} more.', 'I\'d have gone for {n}.', '{n} was stronger.'],
   uhohStrong: ['This next one puzzles me.', 'Now, help me out with the next move.', 'I had to look at the next move twice.', 'And here comes one I didn\'t expect.'],
   mistakeStrong: ['Maybe it sees something I don\'t.', 'It looks wrong to me, but look who\'s playing.', 'Either that\'s a slip, or it\'s over my head.', 'Take my opinion with a pinch of birdseed.'],
   blunderStrong: ['My numbers fall off a cliff, but {X} looks much deeper than I do.', 'I would call that a blunder, if I dared.', 'Either that\'s a rare slip, or it\'s far over my head.', 'That can\'t be right. Or I can\'t be right.'],
@@ -168,7 +168,7 @@ export const PHRASES = {
   hanging: ['The {p} on {s} is hanging, and {X} does not care!', '{X} leaves the {p} on {s} just sitting there!', 'Yes, the {p} on {s} can be taken. {X} knows!'],
   gives: ['{X} just gives away the {p}!', '{X} puts the {p} right in the fire!', 'That\'s a whole {p}, on the house, from {X}!', 'Take my {p}, says {X}!'],
   givesStuff: ['{X} just gives up material!', '{X} is throwing pieces around like breadcrumbs!', 'Material? {X} doesn\'t need material!'],
-  works: ['And it works!', 'And the best part? It\'s completely sound!', 'And Rookery2 agrees with every bit of it!', 'And it holds up!'],
+  works: ['And it works!', 'And the best part? It\'s completely sound!', 'And Rookery agrees with every bit of it!', 'And it holds up!'],
   sharp: ['The only move, and {X} finds it.', 'Everything else lets it slip. Very sharp from {X}.', 'That is a sharp eye. Almost bird-like, {X}.', 'One good move on the board, and {X} plays it.', '{X} threads the needle.', 'I\'d give that a shiny button, and I don\'t give those away.', 'Exactly right, and nothing else would do.'],
   sneaky: ['Ooh, that\'s sneaky. It\'s a trap!', 'Hehe. {X} is setting a trap.', 'Careful, {Y}. That one has teeth.', 'That move is wearing a fake moustache. It\'s a trap!'],
   ouch: ['Ouch.', 'Snap!', 'Goodbye.', 'And the cage closes.'],
@@ -201,7 +201,7 @@ export const PHRASES = {
   longest: ['The longest think of the game was {n}, by {X}: {t}.', '{X} thought longest of all, over {n}: {t}.', 'And the prize for sitting still goes to {X}, with {t} over {n}.'],
   tense: ['Here we go!', 'Buckle up.', 'Now it gets fast.', 'Hold on to your feathers.', 'And now it kicks off.'],
   smellMate: ['I can smell checkmate. {X} has mate in {n}.', 'It\'s mate in {n} for {X}. The king has nowhere left to hide.', 'Somebody warn the king: {X} has mate in {n}.', 'There\'s no way out now. It\'s mate in {n} for {X}.'],
-  smellMateFar: ['I can smell checkmate. It\'s a long way off, but {X} can force it.', 'With perfect play, {X} can force checkmate from here. It just takes a while.', 'Somewhere far down this road there\'s a checkmate for {X}, and nobody can stop it.', 'Rookery2 has already seen the end of this one: {X} can force checkmate, many moves from now.'],
+  smellMateFar: ['I can smell checkmate. It\'s a long way off, but {X} can force it.', 'With perfect play, {X} can force checkmate from here. It just takes a while.', 'Somewhere far down this road there\'s a checkmate for {X}, and nobody can stop it.', 'Rookery has already seen the end of this one: {X} can force checkmate, many moves from now.'],
   mated: ['It\'s all over. {X} wins!', 'The king is in the cage! {X} wins!', 'And that\'s the game! {X} wins!', 'Ding ding ding! {X} wins!', 'Nowhere to run, nowhere to fly. {X} wins!'],
 
   // ------------------------------------------------------------ the end

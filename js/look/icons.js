@@ -6,9 +6,8 @@ export const CLASS_COLORS = {
   miss: '#f28bb4', blunder: '#ff6470', forced: '#aaa5b8',
 };
 
-/** A class colour made readable as text: on the dark panels, or on Rookie's white bubble. */
+/** A class colour made readable as text on the dark panels. */
 export const classText = (cls) => `color-mix(in srgb, ${CLASS_COLORS[cls]} 75%, #fff)`;
-export const classTextOnWhite = (cls) => `color-mix(in srgb, ${CLASS_COLORS[cls]} 48%, #000)`;
 
 /** The site's own names for the classes (the keys are internal). */
 export const CLASS_LABELS = {
@@ -37,14 +36,13 @@ const GLYPHS = {
   forced: () => solid('M5.8 11h8.4v5.6H5.8z') + line('M7.6 11V9.6a2.4 2.4 0 0 1 4.8 0V11', 1.6),
 };
 
-/** Move badge as an SVG string: a little casino chip. */
+/** Move badge as an SVG string. */
 export function icon(cls, size = 20) {
   const color = CLASS_COLORS[cls];
   if (!color) return '';
   return `<svg class="cls-icon" width="${size}" height="${size}" viewBox="0 0 20 20" aria-label="${CLASS_LABELS[cls]}" role="img">`
-    + `<circle cx="10" cy="10" r="9.400" fill="${color}" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>`
-    + '<circle cx="10" cy="10" r="8.300" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.500" pathLength="48" stroke-dasharray="3 5" stroke-dashoffset="1.500"/>'
-    + `<g transform="translate(0 -1.700)">${GLYPHS[cls]()}</g></svg>`;
+    + `<circle cx="10" cy="10" r="9.5" fill="${color}"/>`
+    + `<g transform="translate(0 -1.7)">${GLYPHS[cls]()}</g></svg>`;
 }
 
 const UI = {
@@ -151,21 +149,19 @@ function rookieBird(id, withReactions = false) {
     + part('beak', withReactions)
     + `<ellipse cx="146" cy="88" rx="6" ry="3.4" fill="#e88aa0" opacity=".6"/>`
     + `<g class="rk-eye">${part('eye', withReactions)}</g>${part('brow', withReactions)}</g>`
-    // dressed for the tables
-    + '<g stroke="#4d0712" stroke-width="2" stroke-linejoin="round" fill="#c41a33"><path d="M118 117L96 104C92 112 92 124 97 131ZM124 117L146 104C150 112 150 124 145 131Z"/><rect x="114" y="110" width="14" height="14" rx="4" fill="#e7b850"/></g>'
     + extras + `</g>`;
 }
 
 let svgN = 0;
 
-/** Coach avatar: Rookie, head and shoulders, in a gold circle. Carries the reaction faces. */
+/** Coach avatar: Rookie, head and shoulders, in a round frame. Carries the reaction faces. */
 export function coachSvg(size = 56) {
   const n = ++svgN;
   return `<svg width="${size}" height="${size}" viewBox="36 8 160 160" aria-hidden="true">`
     + `<defs><clipPath id="coachClip${n}"><circle cx="116" cy="88" r="80"/></clipPath></defs>`
     + `<g clip-path="url(#coachClip${n})">`
-    + `<rect class="rk-rim" x="36" y="8" width="160" height="160" fill="#a8741e"/>`
-    + `<circle class="rk-bg" cx="116" cy="88" r="75" fill="#e9b04a"/>`
+    + `<rect class="rk-rim" x="36" y="8" width="160" height="160" fill="#d8c6a8"/>`
+    + `<circle class="rk-bg" cx="116" cy="88" r="80" fill="#d8c6a8"/>`
     + rookieBird(`C${n}`, true)
     + `</g></svg>`;
 }
@@ -246,8 +242,4 @@ export function studioBoard(fen, lit, url) {
     }
   });
   return out;
-}
-
-export function svgUrl(svg) {
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }

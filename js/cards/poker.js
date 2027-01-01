@@ -4,7 +4,8 @@ import { chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { call, loadPoker } from './engine.js';
 import { gradeOf, lesson, topOption } from './grades.js';
-import { q, wait, up1, store, coachOn, card, back, slot, dealt, speak, toTable, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
+import { set, count, dealing, sweep, slideChips } from './motion.js';
+import { q, wait, up1, store, coachOn, speak, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
 const ENGINE = 'Magpie';
 /** The engine's own notes call it "the engine"; here it has a name. */
@@ -16,7 +17,8 @@ const bb = (n) => { const v = Math.round(n / BB * 10) / 10; return (v > 0 ? '+' 
 
 const S = {
   v: null, seat: 0, busy: true, hint: false, show: false, custom: false, over: false,
-  to: 0, shown: 0,          // the chosen bet; board cards already on the table
+  to: 0, offered: '',       // the chosen bet, and the decision it was offered for
+  held: null,               // the stacks as they are shown
   spots: [],                // the table as it was at each reviewed decision, for retrying
   stats: store.get('poker', { hands: 0, won: 0, good: 0, all: 0 }),
 };
@@ -58,27 +60,35 @@ function panel() {
 // ---- the table
 const lastSay = (you) => { const v = S.v, l = v.log.filter((e) => e.you === you).pop(); return l && (l.street === v.street || v.done) ? up1(l.text) : ''; };
 
-/** Draw everything; returns how long the newly dealt cards take. */
-function draw() {
-  const v = S.v, showdown = v.done && !v.folded;
-  const who = (name, stack, btn) => `<b>${name}${btn ? '<span class="dealer" title="Dealer button">D</span>' : ''}</b><span>${fmt(stack)}</span>`;
-  q('#engine .who').innerHTML = who(ENGINE, v.stacks[1], !v.button);
-  q('#you .who').innerHTML = who('You', v.stacks[0], v.button);
-  q('#engine .cards').innerHTML = v.engine && (showdown || S.show) ? v.engine.map((c) => card(c)).join('') : back + back;
-  q('#you .cards').innerHTML = v.you.map((c) => card(c)).join('');
+/** Bring the table up to date; returns how long the newly dealt cards take. `instant`: no movement. */
+function draw(instant = false) {
+  const v = S.v, showdown = v.done && !v.folded, settled = !v.done || S.over, table = q('.table.poker');
+  const d = dealing(table, { instant });
+  d.put(q('#you .cards'), v.you);
+  d.put(q('#engine .cards'), v.engine && (showdown || S.show) ? v.engine : ['', '']);
+  d.put(q('#cards'), [0, 1, 2, 3, 4].map((i) => v.board[i] ?? null));
+  // Chips go in as they are bet. What was won is paid out once every card lies still.
+  const stacks = settled || !S.held ? v.stacks : S.held;
+  ['#you', '#engine'].forEach((seat, i) => {
+    if (!instant && S.held) {
+      if (stacks[i] < S.held[i]) slideChips(table, q(`${seat} .who`), q('#pot'), S.held[i] - stacks[i]);
+      else if (v.done && stacks[i] > S.held[i]) slideChips(table, q('#pot'), q(`${seat} .who`), stacks[i] - S.held[i]);
+    }
+    count(q(`${seat} .stack`), stacks[i], fmt);
+  });
+  S.held = stacks;
+  q('#engine .dealer').hidden = v.button; q('#you .dealer').hidden = !v.button;
   q('#engine .say').textContent = !v.yourTurn && !v.done ? 'Thinking…' : lastSay(false);
   q('#you .say').textContent = lastSay(true);
-  let k = 0;
-  q('#cards').innerHTML = [0, 1, 2, 3, 4].map((i) => (v.board[i] ? card(v.board[i], i < S.shown ? -1 : k++) : slot)).join('');
-  S.shown = v.board.length;
-  q('#pot').innerHTML = `<span class="chips">${chipsFor(v.pot)}</span>Pot ${fmt(v.pot)}`;
+  set(q('#pot .chips'), chipsFor(v.pot));
+  count(q('#pot .sum'), v.pot, (n) => `Pot ${fmt(n)}`);
   if (visible()) score();
   controls();
   if (!retrying()) panel();
-  return visible() ? dealt(k) : 0;
+  return d.run();
 }
 function score() {
-  q('#score').textContent = `${bb(S.stats.won) || 0} bb`;
+  count(q('#score'), S.stats.won, (n) => `${bb(n) || 0} bb`);
   q('#score').title = `Won or lost over ${S.stats.hands} hands, in big blinds`;
 }
 
@@ -89,25 +99,34 @@ function setTo(t, fromInput) {
   const v = S.v;
   S.to = Math.max(v.min, Math.min(v.max, Math.round(t)));
   if (!fromInput) q('#size').value = toSlide(S.to);
-  q('#raise').innerHTML = S.to === v.max ? `All-in<small>${fmt(v.max)}</small>` : `${v.owed || v.street === 0 ? 'Raise to' : 'Bet'}<small>${fmt(S.to)}</small>`;
+  set(q('#raise'), S.to === v.max ? `All-in<small>${fmt(v.max)}</small>` : `${v.owed || v.street === 0 ? 'Raise to' : 'Bet'}<small>${fmt(S.to)}</small>`);
   for (const b of document.querySelectorAll('#sizes [data-to]')) b.setAttribute('aria-pressed', +b.dataset.to === S.to);
 }
 function controls() {
   const v = S.v, mine = v.yourTurn && !S.busy;
   q('#main').hidden = v.done || retrying();
-  q('#sizes').hidden = v.done || retrying() || !(v.yourTurn && v.canRaise);
-  q('#slide').hidden = q('#sizes').hidden || !S.custom;
+  // The row of sizes keeps its place while it can't be used, so that nothing under it moves.
+  const sizing = !v.done && !retrying();
+  q('#sizes').hidden = !sizing || S.custom;
+  q('#slide').hidden = !sizing || !S.custom;
   q('#next').hidden = !(v.done && S.over) || retrying();
   q('#fold').disabled = !mine || !v.owed; q('#call').disabled = !mine; q('#raise').disabled = !mine || !v.canRaise;
-  q('#call').innerHTML = v.owed ? `Call<small>${fmt(v.owed)}</small>` : 'Check';
-  if (!v.yourTurn || !v.canRaise) { q('#raise').textContent = 'Raise'; return; }
+  if (v.yourTurn) set(q('#call'), v.owed ? `Call<small>${fmt(v.owed)}</small>` : 'Check');
+  if (v.yourTurn && v.canRaise) offer();
+  for (const b of document.querySelectorAll('#sizes button, #slide button, #size')) b.disabled = !mine || !v.canRaise;
+}
+/** The sizes on offer for this decision, with a usual one chosen. */
+function offer() {
+  const v = S.v, spot = [S.stats.hands, v.street, v.log.length].join();
+  if (spot === S.offered) return;
+  S.offered = spot;
   const top = Math.max(...v.bets), pot = v.pot + v.owed;
   const sizes = (v.street === 0
     ? (top <= BB ? [2, 2.5, 3] : [2.5, 3, 4]).map((m) => [`${m}×`, top * m])
     : [['⅓ pot', 1 / 3], ['⅔ pot', 2 / 3], ['Pot', 1]].map(([l, f]) => [l, top + f * pot]))
     .filter((o) => o[1] >= v.min && o[1] < v.max).concat([['All-in', v.max]]);
-  q('#sizes').innerHTML = sizes.map(([l, t]) => `<button type="button" class="btn-secondary" data-to="${Math.round(t)}">${l}</button>`).join('')
-    + `<button type="button" class="btn-secondary" id="custom" aria-expanded="${S.custom}">Other</button>`;
+  set(q('#sizes'), sizes.map(([l, t]) => `<button type="button" class="btn-secondary" data-to="${Math.round(t)}">${l}</button>`).join('')
+    + `<button type="button" class="btn-secondary" id="custom">Other</button>`);
   setTo(sizes.length > 1 ? sizes[Math.min(1, sizes.length - 2)][1] : v.min);
 }
 
@@ -123,7 +142,7 @@ async function settle() {
   if (S.v.done) {
     S.busy = true;
     const t = draw();
-    if (t) await wait(t + 350);
+    if (t) await wait(t + 250);
     S.busy = false; S.over = true;
     S.stats.hands++; S.stats.won += S.v.won;
     for (const r of S.v.reviews) { S.stats.all++; if (r.verdict === 'Good') S.stats.good++; }
@@ -145,7 +164,7 @@ function think() {
 async function act(kind, to = 0) {
   if (S.busy || !S.v.yourTurn) return;
   S.busy = true; S.hint = false;
-  for (const b of document.querySelectorAll('#main button')) b.disabled = true;
+  controls();
   if (coachOn()) { if (thinking) { speak('#panel', head('Checking your move…')); await thinking; } else if (!S.v.advice) await call('coach'); }
   const before = S.v, n = before.reviews.length;
   S.v = await call('act', { kind, to });
@@ -154,8 +173,8 @@ async function act(kind, to = 0) {
 }
 
 async function deal() {
-  S.busy = true; S.hint = S.show = S.over = false; S.shown = 0; S.spots = [];
-  S.v = await call('deal', S.seat);
+  S.busy = true; S.hint = S.show = S.over = false; S.spots = []; S.held = null;
+  [S.v] = await Promise.all([call('deal', S.seat), sweep(q('.table.poker'), [q('#you .cards'), q('#engine .cards'), q('#cards')])]);
   S.seat = 1 - S.seat;
   await settle();
 }
@@ -165,7 +184,7 @@ function retry() {
   const items = real.reviews.map((r, i) => ({ r, spot: S.spots[i] })).filter((x) => x.spot && gradeOf(x.r).error)
     .map(({ r, spot }) => ({ r, spot, title: STREETS[r.street].toLowerCase(), pot: spot.pot, details: details(r) }));
   S.busy = true; S.show = false;
-  const put = (v) => { S.v = v; S.shown = v.board.length; draw(); };
+  const put = (v) => { S.v = v; S.offered = ''; draw(true); };
   startRetry('#panel', items, { engine: ENGINE, show: (x) => put(x.spot), done: () => { S.busy = false; S.show = shownCards; put(real); } });
 }
 
@@ -180,12 +199,12 @@ export const poker = {
   show() { if (S.v) { score(); } },
   coachChanged() { if (S.v && !retrying()) { panel(); if (!S.busy) think(); } },
   bind() {
-    q('#cards').innerHTML = slot.repeat(5);
-    q('#engine .cards').innerHTML = q('#you .cards').innerHTML = back + back;
+    const d = dealing(q('.table.poker'), { instant: true });
+    for (const [id, n] of [['#cards', 5], ['#you .cards', 2], ['#engine .cards', 2]]) d.put(q(id), Array(n).fill(null));
     q('#fold').onclick = () => guard(() => act(0));
     q('#call').onclick = () => guard(() => act(1));
     q('#raise').onclick = () => guard(() => act(2, S.to));
-    q('#next').onclick = () => { if (!S.busy) { q('#next').hidden = true; toTable(); guard(deal); } };
+    q('#next').onclick = () => { if (!S.busy) { q('#next').hidden = true; guard(deal); } };
     q('#size').oninput = (e) => setTo(fromSlide(+e.target.value), true);
     q('#less').onclick = () => setTo(S.to - 50);
     q('#more').onclick = () => setTo(S.to + 50);
@@ -193,8 +212,10 @@ export const poker = {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.id !== 'custom') { setTo(+b.dataset.to); return; }
-      S.custom = !S.custom; q('#slide').hidden = !S.custom; b.setAttribute('aria-expanded', S.custom);
+      S.custom = true; controls();
+      q('#size').focus();
     };
+    q('#sizesBack').onclick = () => { S.custom = false; controls(); q('#custom').focus(); };
     q('#panel').onclick = (e) => {
       const b = e.target.closest('button');
       if (b?.id === 'hint') { S.hint = true; panel(); think(); }
