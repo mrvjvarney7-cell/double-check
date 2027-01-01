@@ -3,6 +3,7 @@
 //   playMoveSound(san, { gameOver })   picks move / capture / check / castle / promote / mate / end
 //   playMateStep(plies, delay)       the note after a move that leaves mate in `plies` half-moves
 //   playSound('brilliant' | 'great' | 'mistake' | 'blunder')   reaction stings
+//   playSound('deal' | 'flip' | 'shuffle')   cards
 //   isSoundOn(), setSoundOn(bool)      remembered with the other settings (settings.js)
 
 import { getSetting, setSettings } from './settings.js';
@@ -24,6 +25,22 @@ function audio() {
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
+}
+
+// A card on felt: a breath of filtered noise that rises or falls.
+function brush(t, { from, to, len, gain, attack = 0.25 }) {
+  const n = ctx.createBufferSource();
+  n.buffer = noiseBuf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(from, t);
+  bp.frequency.exponentialRampToValueAtTime(to, t + len);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + len * attack);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  n.connect(bp).connect(g).connect(ctx.destination);
+  n.start(t, Math.random() * 0.08); n.stop(t + len + 0.01);
 }
 
 // A wooden "tock": a filtered noise click plus a short low thump.
@@ -66,6 +83,9 @@ function tone(t, freq, len, gain = 0.12, type = 'triangle', toFreq = null) {
 
 const SOUNDS = {
   move: (t) => tock(t),
+  deal: (t) => brush(t, { from: 5200, to: 1900, len: 0.13, gain: 0.3 }),
+  flip: (t) => { brush(t, { from: 2200, to: 4800, len: 0.07, gain: 0.16 }); brush(t + 0.15, { from: 3000, to: 1100, len: 0.045, gain: 0.34, attack: 0.05 }); },
+  shuffle: (t) => { for (let i = 0; i < 15; i++) brush(t + i * 0.017, { from: 3400 + i * 60, to: 1700, len: 0.03, gain: 0.1 + 0.012 * i, attack: 0.05 }); },
   capture: (t) => { tock(t, { freq: 2600, q: 1.4, thump: 210, gain: 0.7, len: 0.06 }); tock(t + 0.045, { freq: 1500, thump: 150, gain: 0.45, len: 0.06 }); },
   castle: (t) => { tock(t); tock(t + 0.11, { freq: 1500, thump: 150 }); },
   check: (t) => { tock(t); tone(t + 0.03, 880, 0.16, 0.1); tone(t + 0.03, 1320, 0.12, 0.05); },

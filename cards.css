@@ -25,13 +25,23 @@
 
 /* ---------------------------------------------------------------- cards */
 .c { width: var(--w); height: calc(var(--w) * 1.4); flex: none; position: relative; perspective: 700px; user-select: none; -webkit-user-select: none; }
-.c-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .42s cubic-bezier(.35, 0, .25, 1); }
+.c-in { position: absolute; inset: 0; transform-style: preserve-3d; }
 .c-in.down { transform: rotateY(180deg); }
 .c-face, .c-back { position: absolute; inset: 0; border-radius: calc(var(--w) * .075); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 14px rgba(0, 0, 0, .28); background: #f9f4ea; }
 .c-face svg { display: block; width: 100%; height: 100%; }
 .c-back { transform: rotateY(180deg); background: url("art/logo.svg") center / 42% no-repeat #5a0e1c; border: calc(var(--w) * .05) solid #f9f4ea; }
 .c-back::after { content: ""; position: absolute; inset: calc(var(--w) * .045); border: 1px solid rgba(205, 171, 114, .7); border-radius: calc(var(--w) * .03); }
 .c.slot { border-radius: calc(var(--w) * .075); border: 1px solid rgba(245, 237, 226, .16); }
+
+/* Where the cards come from: poker has a deck beside the board, blackjack a shoe in the dealer's corner. */
+.middle { position: relative; }
+.deck { position: absolute; rotate: 8deg; width: calc(var(--w) * .74); height: calc(var(--w) * 1.036); }
+.middle .deck { left: calc(100% + var(--w) * .34); top: calc(var(--w) * .18); }
+.deck i, .shoe::before { content: ""; position: absolute; inset: 0; border-radius: calc(var(--w) * .06); border: calc(var(--w) * .04) solid #f9f4ea; background: url("art/logo.svg") center / 42% no-repeat #5a0e1c;
+  box-shadow: 0 1px 0 #cfc5b4, 0 2px 0 #f4ecdf, 0 3px 0 #c9bfae, 0 4px 0 #f4ecdf, 0 5px 0 #b9ae9c, 0 9px 14px rgba(0, 0, 0, .45); }
+.shoe { rotate: 34deg; top: calc(var(--w) * .95); right: calc(var(--w) * .8); z-index: 5; }
+.shoe::before { box-shadow: 0 2px 5px rgba(0, 0, 0, .4); }
+.shoe::after { content: ""; position: absolute; left: -11%; right: -11%; bottom: 13%; aspect-ratio: 100 / 170; background: url("art/shoe.svg") center / 100% 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
 
 /* ---------------------------------------------------------------- blackjack */
 .hand { display: grid; justify-items: center; gap: 4px; padding: 5px 8px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 12px; transition: background-color .2s ease; }
@@ -157,6 +167,7 @@
   .cards-page .panel { flex: 1 1 50%; width: auto; }
   .cards-page .panel-head { padding-top: 8px; }
   #pot { margin-top: 2px; }
+  .middle .deck { visibility: hidden; }              /* no room beside the board: cards come from the edge */
   #bjRule svg { max-width: 180px; }
 }
 /* Tablets */
@@ -165,4 +176,4 @@
   #you, #hands { --w: 94px; }
   #bjRule svg { max-width: 440px; }
 }
-@media (prefers-reduced-motion: reduce) { .c-in, .said { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .said { animation: none; } }

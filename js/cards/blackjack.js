@@ -4,7 +4,7 @@ import { chip, chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { boot, call } from './engine.js';
 import { gradeOf, lesson } from './grades.js';
-import { set, count, dealing, sweep } from './motion.js';
+import { set, count, dealing, sweep, shuffle } from './motion.js';
 import { q, wait, up1, store, coachOn, speak, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
 const ENGINE = 'Jackdaw';
@@ -105,27 +105,31 @@ function draw(instant = false) {
   const v = B.v, n = v.hands.length, over = v.done && B.over, d = dealing(q('.table.blackjack'), { instant });
   const total = (t, soft) => (t ? `${soft ? 'soft ' : ''}${t}` : '');
   const [label, cards] = q('#dealer').children, theirs = [...v.dealer, ...(v.hidden ? [''] : [])];
-  const boxes = handBoxes(Math.max(1, n));
+  const boxes = handBoxes(Math.max(1, n)), told = [];
+  const say = (el, text) => { if (el.textContent !== text) { el.textContent = text; told.push(el); } };
   boxes.forEach((el, i) => {
     const h = v.hands[i], [row, sum, small] = el.children;
     el.classList.toggle('on', n > 1 && !v.done && !v.insurance && i === v.cur);
     row.classList.toggle('tight', n > 1 || h?.cards.length > 4);
-    d.put(row, h ? h.cards : [null, null]);
-    sum.textContent = h ? total(h.total, h.soft) : '';
+    d.put(row, h ? h.cards : [null, null], 'shoe');
+    say(sum, h ? total(h.total, h.soft) : '');
     set(small.children[0], h && !(over && h.result) ? chipsFor(B.played * h.stake, 3) : '');
     small.children[1].textContent = !h ? '' : over && h.result ? h.result : money(B.played * h.stake);
   });
   cards.classList.toggle('tight', theirs.length > 4);
-  d.put(cards, theirs.length > 1 ? theirs : [...theirs, null, null].slice(0, 2));
+  d.put(cards, theirs.length > 1 ? theirs : [...theirs, null, null].slice(0, 2), v.done ? 'draw' : 'shoe');
   // What the dealer ends with is told when the last card is down.
-  label.textContent = `Dealer ${v.done && !over ? '' : total(v.dealerTotal, v.dealerSoft)}`;
+  say(label, `Dealer ${v.done && !over ? '' : total(v.dealerTotal, v.dealerSoft)}`);
   set(q('#bjRule'), printed(B.rules ? 'Dealer hits soft 17' : 'Dealer stands on all 17s'));
   q('#hands').className = n > 2 ? 'many' : '';
   B.hands = n; B.cur = v.cur;
   if (visible()) score();
   buttons();
   if (!retrying()) panel();
-  return d.run();
+  const t = d.run();
+  // A total is told once its cards can be seen.
+  if (t) for (const el of told) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: t - 160, fill: 'backwards' });
+  return t;
 }
 function buttons() {
   const v = B.v, betting = v.done && (B.over || !v.hands.length);
@@ -190,7 +194,8 @@ async function deal() {
   if (B.busy || !B.v.done) return;
   B.busy = true; B.over = B.hint = B.peek = false; B.edge = null; B.spots = []; B.played = B.bet;
   for (const b of document.querySelectorAll('#bjBet button')) b.disabled = true;
-  [B.v] = await Promise.all([call('bj_deal'), sweep(q('.table.blackjack'), [...document.querySelectorAll('.table.blackjack .cards')])]);
+  const table = q('.table.blackjack'), reshuffle = B.v.left < 78;
+  [B.v] = await Promise.all([call('bj_deal'), sweep(table, [...table.querySelectorAll('.cards')]).then(() => reshuffle && shuffle(table))]);
   await settle();
 }
 

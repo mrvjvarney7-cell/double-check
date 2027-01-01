@@ -62,10 +62,11 @@
 <main class="layout">
   <section class="table poker" data-game="poker" aria-label="Poker table">
     <div class="seat" id="engine"><div class="who"><b>Magpie<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
-    <div><div class="cards" id="cards"></div><div id="pot"><span class="chips"></span><span class="sum"></span></div></div>
+    <div class="middle"><div class="cards" id="cards"></div><div class="deck" aria-hidden="true"><i></i><i></i></div><div id="pot"><span class="chips"></span><span class="sum"></span></div></div>
     <div class="seat" id="you"><div class="who"><b>You<span class="dealer" title="Dealer button" hidden>D</span></b><span class="stack">&nbsp;</span></div><div class="cards"></div><div class="say"></div></div>
   </section>
   <section class="table blackjack" data-game="blackjack" aria-label="Blackjack table" hidden>
+    <div class="deck shoe" aria-hidden="true"></div>
     <div class="hand" id="dealer"><span>Dealer</span><div class="cards"></div></div>
     <div id="bjRule"></div>
     <div id="hands"></div>

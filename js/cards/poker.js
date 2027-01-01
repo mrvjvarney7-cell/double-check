@@ -4,7 +4,7 @@ import { chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { call, loadPoker } from './engine.js';
 import { gradeOf, inMyWords, lesson, topOption } from './grades.js';
-import { set, count, dealing, sweep, slideChips } from './motion.js';
+import { set, count, dealing, sweep, shuffle, slideChips } from './motion.js';
 import { q, wait, up1, store, coachOn, speak, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
 const ENGINE = 'Magpie';
@@ -63,9 +63,10 @@ const lastSay = (you) => { const v = S.v, l = v.log.filter((e) => e.you === you)
 function draw(instant = false) {
   const v = S.v, showdown = v.done && !v.folded, settled = !v.done || S.over, table = q('.table.poker');
   const d = dealing(table, { instant });
-  d.put(q('#you .cards'), v.you);
-  d.put(q('#engine .cards'), v.engine && (showdown || S.show) ? v.engine : ['', '']);
-  d.put(q('#cards'), [0, 1, 2, 3, 4].map((i) => v.board[i] ?? null));
+  const hands = [['#you', v.you], ['#engine', v.engine && (showdown || S.show) ? v.engine : ['', '']]];
+  if (v.button) hands.reverse();                        // the dealer's own card comes last
+  for (const [seat, cards] of hands) d.put(q(`${seat} .cards`), cards, 'pitch');
+  d.put(q('#cards'), [0, 1, 2, 3, 4].map((i) => v.board[i] ?? null), 'board');
   // Chips go in as they are bet. What was won is paid out once every card lies still.
   const stacks = settled || !S.held ? v.stacks : S.held;
   ['#you', '#engine'].forEach((seat, i) => {
@@ -134,8 +135,9 @@ const guard = async (f) => { try { await f(); } catch (e) { S.busy = false; fail
 
 async function settle() {
   while (!S.v.done && !S.v.yourTurn) {
-    S.busy = true; draw();
-    const [v] = await Promise.all([call('engine'), wait(650)]);
+    S.busy = true;
+    const t = draw();                                     // I look at my cards before I act
+    const [v] = await Promise.all([call('engine'), wait(Math.max(650, t + 200))]);
     S.v = v;
   }
   if (S.v.done) {
@@ -173,7 +175,9 @@ async function act(kind, to = 0) {
 
 async function deal() {
   S.busy = true; S.hint = S.show = S.over = false; S.spots = []; S.held = null;
-  [S.v] = await Promise.all([call('deal', S.seat), sweep(q('.table.poker'), [q('#you .cards'), q('#engine .cards'), q('#cards')])]);
+  const table = q('.table.poker');
+  for (const el of table.querySelectorAll('.say')) el.textContent = '';
+  [S.v] = await Promise.all([call('deal', S.seat), sweep(table, [q('#you .cards'), q('#engine .cards'), q('#cards')]).then(() => shuffle(table))]);
   S.seat = 1 - S.seat;
   await settle();
 }
