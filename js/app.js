@@ -33,6 +33,7 @@ import { renderNavState } from './ui/moveList.js';
 import { nextOfClass } from './ui/summaryView.js';
 import { bindClocks } from './ui/clockView.js';
 import { bindSoundButton } from './ui/soundButton.js';
+import { bindMusicButton } from './look/music.js';
 import { $, keepLayoutInWindow, showUnderBoard } from './ui/dom.js';
 
 function createStage() {
@@ -191,6 +192,7 @@ function boot() {
   bindStartScreen();
   bindReviewScreen();
   bindSoundButton();
+  bindMusicButton($('musicBtn'));
   bindTv();
   document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', () => {

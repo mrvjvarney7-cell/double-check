@@ -36,7 +36,7 @@
 
   <h2>What is saved on your device</h2>
   <p>When you change a setting, your choices are saved in your browser's local storage so they are there next time: board
-  colours, piece set, card table felt, background, sound, whether Rookie speaks and with which voice, reactions and keyboard shortcuts. This is not a cookie, it doesn't identify you, and
+  colours, piece set, card table felt, background, sound, music, whether Rookie speaks and with which voice, reactions and keyboard shortcuts. This is not a cookie, it doesn't identify you, and
   it never leaves your device. The entry is named <code>rookery-review-theme</code> (older visits may also have
   <code>rookery-review-sound</code>). It stays until you delete it.</p>
   <p>Poker and blackjack run entirely in your browser too. Your play-money chips, results, how many of your decisions were good
@@ -44,6 +44,8 @@
   <p>So that a refresh doesn't lose your game, the game in the box, the username and site you last loaded, and the analysis
   depth are kept in your browser's session storage, under <code>rookery-review-game</code>. That belongs to the one tab, never
   leaves your device, and is deleted by your browser when the tab is closed for good.</p>
+  <p>If you play the music, which piece is on and how far it has got are kept in session storage in the same way, under
+  <code>double-check-music</code>, so that it carries on from page to page.</p>
   <p>If you download the natural voice, 185 MB is downloaded and about 165 MB of it is kept in your browser's cache storage until you press Remove under
   the voice list in RookieTV, or the button below.</p>
   <p><button type="button" id="forget">Delete my saved settings, games and voice</button> <span id="forgotten" role="status"></span></p>
@@ -60,7 +62,7 @@
   <script>
     document.getElementById('forget').addEventListener('click', async () => {
       let text = 'Deleted.';
-      try { for (const k of ['rookery-review-theme', 'rookery-review-sound', 'double-check-cards']) localStorage.removeItem(k); sessionStorage.removeItem('rookery-review-game'); }
+      try { for (const k of ['rookery-review-theme', 'rookery-review-sound', 'double-check-cards']) localStorage.removeItem(k); for (const k of ['rookery-review-game', 'double-check-music']) sessionStorage.removeItem(k); }
       catch { text = 'Your browser blocks storage for this site, so nothing is saved.'; }
       try { for (const k of ['transformers-cache', 'kokoro-voices']) await caches.delete(k); } catch { /* storage is blocked */ }
       document.getElementById('forgotten').textContent = text;

@@ -5,6 +5,7 @@ import { SETTING_DEFAULTS } from '../js/look/settings.js';
 import { CLASS_LABELS, CLASS_COLORS, icon } from '../js/look/icons.js';
 import { birdSvg } from '../js/look/birds.js';
 import { SESSION_KEY } from '../js/ui/session.js';
+import { MUSIC_KEY, TRACKS } from '../js/look/music.js';
 import { CARDS_KEY } from '../js/cards/table.js';
 import { CLASSES, CLASS_PHRASE, SUMMARY_CLASSES, CLASS_MEANING } from '../js/review/classes.js';
 
@@ -32,8 +33,8 @@ test('pages: images have alt text, fields and buttons have names, own links work
 
 test('pages: the privacy page names what the site saves', async () => {
   const text = (await load('privacy.html')).body.textContent;
-  for (const key of ['rookery-review-theme', 'rookery-review-sound', SESSION_KEY, CARDS_KEY]) assert(text.includes(key), key);
-  assert(Object.keys(SETTING_DEFAULTS).join() === 'board,set,app,felt,backdrop,reactions,sound,voice,speaker,shortcuts', 'a new setting: update privacy.html');
+  for (const key of ['rookery-review-theme', 'rookery-review-sound', SESSION_KEY, CARDS_KEY, MUSIC_KEY]) assert(text.includes(key), key);
+  assert(Object.keys(SETTING_DEFAULTS).join() === 'board,set,app,felt,backdrop,reactions,sound,music,voice,speaker,shortcuts', 'a new setting: update privacy.html');
   assert(Object.keys(BOARD_THEMES).length > 0);
 });
 
@@ -88,4 +89,14 @@ test('pages: each game has its own bird, and every page agrees on which', async 
   assert(await kinds('engine.html', '[data-bird]') === BIRDS.join(), 'engines page');
   assert(await kinds('chess.html', '[data-avatar]').then((k) => /^rook(,rook)*$/.test(k)), 'chess');
   assert(await kinds('cards.html', '#panel [data-avatar]') === 'magpie' && await kinds('cards.html', '#bjPanel [data-avatar]') === 'jackdaw', 'cards');
+});
+
+test('music: off until asked for, a switch on every game page and the front door, and every piece is there', async () => {
+  assert(SETTING_DEFAULTS.music === 'off', 'off at first');
+  for (const page of ['index.html', 'chess.html', 'cards.html']) assert((await load(page)).querySelector('#musicBtn[aria-pressed="false"]'), page);
+  const credits = (await load('credits.html')).body.textContent;
+  for (const [file, name] of TRACKS) {
+    assert((await fetch(new URL(`../music/${file}.mp3`, import.meta.url), { method: 'HEAD' })).ok, file);
+    assert(credits.includes(name), `${name} is credited`);
+  }
 });

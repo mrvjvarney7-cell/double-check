@@ -10,6 +10,7 @@ import { Board } from '../chess/chess.js';
 import { buildShow, canShow, MOVE } from '../rookie/show.js';
 import { Phrasebook } from '../rookie/phrases.js';
 import { reactRookie } from '../look/reactions.js';
+import { holdMusic } from '../look/music.js';
 import { studioSvg, studioBoard, uiIcon } from '../look/icons.js';
 import { pieceUrl } from '../look/pieces.js';
 import { getSetting } from '../look/settings.js';
@@ -362,6 +363,7 @@ export function startShow() {
   $('tvChapters').innerHTML = S.show.chapters.map((c, k) =>
     `<li><button type="button" data-beat="${c.beat}"><span>${k + 1}</span>${esc(c.title)}</button></li>`).join('');
   showView('tv');
+  holdMusic(true);                                       // she can't talk over a band
   play();
 }
 
@@ -370,6 +372,7 @@ export function stopShow() {
   if (!S.show) return;
   S.show.ctrl?.abort();
   S.show = null;
+  holdMusic(false);
   restAlice();
   $('tvStage').classList.remove('thinking');
   tvRookieEl()?.classList.remove('talking');

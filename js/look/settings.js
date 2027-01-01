@@ -7,7 +7,7 @@ import { DEFAULT_SET } from './pieces.js';
 const KEY = 'rookery-review-theme';            // the original key, so saved choices carry over
 const OLD_SOUND_KEY = 'rookery-review-sound';  // where the sound switch used to be kept
 
-export const SETTING_DEFAULTS = Object.freeze({ board: 'mahogany', set: DEFAULT_SET, app: 'casino', felt: 'house', backdrop: 'plain', reactions: 'on', sound: 'on', voice: 'on', speaker: '', shortcuts: 'on' });
+export const SETTING_DEFAULTS = Object.freeze({ board: 'mahogany', set: DEFAULT_SET, app: 'casino', felt: 'house', backdrop: 'plain', reactions: 'on', sound: 'on', music: 'off', voice: 'on', speaker: '', shortcuts: 'on' });
 
 let current = null;
 
@@ -29,6 +29,9 @@ export function getSettings() {
   if (!current) current = load();
   return current;
 }
+
+/** Read them again: another tab may have changed them. */
+export function reloadSettings() { current = null; }
 
 export function getSetting(key) { return getSettings()[key]; }
 

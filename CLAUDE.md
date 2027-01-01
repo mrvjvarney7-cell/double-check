@@ -46,6 +46,8 @@ python -m http.server 8000 --bind 127.0.0.1
   out of it. The front page's pictures were rendered for this site. Keep text contrast at 4.5 or more.
 - **Nothing jumps.** On the card tables elements stay and only what changed moves, with transform and opacity
   (`js/cards/motion.js`). The table and the buttons keep their size, and on a phone only the bird's words scroll.
+- **Music** is off until the visitor presses the note: three lounge pieces composed and rendered by `tools/music.py`, with no samples.
+  It stops while RookieTV is on and when the tab is hidden, and carries on from page to page (`js/look/music.js`).
 - **New module?** Add it to the page's `modulepreload` list (a test compares them).
 - **Rookie** is the rook (the bird) who coaches chess, and only chess; "she". She calls the players White and Black, but
   names top engines, and calls the site's own engine Rookery and treats it as hers. Its Lichess account is still called Rookery2.
