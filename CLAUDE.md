@@ -1,7 +1,7 @@
-# Rookery Review: guide for Claude
+# Double Check: guide for Claude
 
-A static chess game-review site that runs the Rookery2 engine as WebAssembly in the visitor's
-browser. No server, no build step, no dependencies. This repository and the site are **public**:
+A static site that reviews chess games with the Rookery2 engine, and coaches poker and blackjack with a
+second engine, both as WebAssembly in the visitor's browser. No server, no build step, no dependencies. This repository and the site are **public**:
 never put personal details, private paths or tokens in it.
 
 Read `README.md` first: it has the code map, the engine and the deploy.
@@ -31,6 +31,10 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## Decisions so far
 
+- **One site, three games:** the glue is Rookie's question, "did you play that well?", kept apart from the
+  result. All three share the top bar, panel, badges, error names, retry, themes and sounds. Scores are never
+  combined: chess measures winning chances, poker chips, blackjack a share of the bet. Chess opens first.
+- **Cards are play money only.** No real-money features, links to casinos or adverts for them.
 - **Rookie** is the rook (the bird) who coaches; "she". She calls the players White and Black, but
   names top engines, and calls the site's own engine Rookery and treats it as hers.
 - **RookieTV** has one show length. She shows what goes wrong on the board, not only in words, talks

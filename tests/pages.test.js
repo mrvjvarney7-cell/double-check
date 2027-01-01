@@ -4,9 +4,10 @@ import { BACKDROPS } from '../js/look/backdrops.js';
 import { SETTING_DEFAULTS } from '../js/look/settings.js';
 import { CLASS_LABELS, CLASS_COLORS, icon } from '../js/look/icons.js';
 import { SESSION_KEY } from '../js/ui/session.js';
+import { CARDS_KEY } from '../js/cards/table.js';
 import { CLASSES, CLASS_PHRASE, SUMMARY_CLASSES, CLASS_MEANING } from '../js/review/classes.js';
 
-const PAGES = ['index.html', 'credits.html', 'privacy.html', 'terms.html', 'engine.html'];
+const PAGES = ['index.html', 'cards.html', 'credits.html', 'privacy.html', 'terms.html', 'engine.html'];
 const load = async (page) => new DOMParser().parseFromString(
   await (await fetch(new URL(`../${page}`, import.meta.url), { cache: 'reload' })).text(), 'text/html');
 
@@ -30,7 +31,7 @@ test('pages: images have alt text, fields and buttons have names, own links work
 
 test('pages: the privacy page names what the site saves', async () => {
   const text = (await load('privacy.html')).body.textContent;
-  for (const key of ['rookery-review-theme', 'rookery-review-sound', SESSION_KEY]) assert(text.includes(key), key);
+  for (const key of ['rookery-review-theme', 'rookery-review-sound', SESSION_KEY, CARDS_KEY]) assert(text.includes(key), key);
   assert(Object.keys(SETTING_DEFAULTS).join() === 'board,set,app,backdrop,reactions,sound,voice,speaker,shortcuts', 'a new setting: update privacy.html');
   assert(Object.keys(BOARD_THEMES).length > 0);
 });
@@ -53,4 +54,10 @@ test('look: the default board exists, and every move class has a label, phrase a
   for (const c of CLASSES) assert(CLASS_LABELS[c] && CLASS_PHRASE[c] && icon(c).includes(CLASS_COLORS[c]), c);
   for (const c of SUMMARY_CLASSES) assert(CLASS_MEANING[c], `${c}: no meaning for the key`);
   assert(new Set(CLASSES.map((c) => icon(c))).size === CLASSES.length, 'badges differ');
+});
+
+test('pages: chess and cards carry the same switch between the games', async () => {
+  const links = async (page) => [...(await load(page)).querySelectorAll('.games a')].map((a) => `${a.textContent} ${a.getAttribute('href')}`).join();
+  const want = 'Chess ./,Poker cards.html#poker,Blackjack cards.html#blackjack';
+  for (const page of ['index.html', 'cards.html']) assert(await links(page) === want, page);
 });

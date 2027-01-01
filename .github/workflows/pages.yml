@@ -1,4 +1,4 @@
-name: Deploy Rookery Review to GitHub Pages
+name: Deploy Double Check to GitHub Pages
 
 on:
   push:

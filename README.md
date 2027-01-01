@@ -1,6 +1,10 @@
-# Rookery Review
+# Double Check
 
-Chess game review in the browser with Rookery2 (WebAssembly). Paste a PGN or load
+Chess, poker and blackjack, reviewed. Three games share one coach, Rookie, and one question: did you play that
+well, whatever the result? `index.html` is chess; `cards.html` is poker and blackjack. (The repository and the
+address still have the site's first name, Rookery Review.)
+
+**Chess:** game review in the browser with Rookery2 (WebAssembly). Paste a PGN or load
 recent games by Chess.com / Lichess username, and every move is classified (Stunner,
 Sharp, Top move, Strong, Solid, Sly, Theory, Inaccuracy, Mistake, Missed chance, Blunder), with accuracy,
 an estimated game rating, an eval graph and live engine lines. Rookie the rook coaches: she
@@ -15,6 +19,9 @@ the board plays along, each move made as she says it, with captions and the brow
 speech (on-device voices unless you pick an online one) or Alice, a natural voice that runs on
 the graphics card after a 185 MB download (about 165 MB of it is kept; she needs WebGPU and is not offered on phones). She covers the
 opening and its sidelines, both sides' plans, why each mistake was one, and what-ifs.
+
+**Poker and blackjack:** play-money hands against an engine. Each decision gets the same badges as a chess move, the
+finished hand keeps the result apart from how well it was played, and mistakes can be retried at the table as it was.
 
 It is a static site: no server, no build step.
 
@@ -46,6 +53,7 @@ Playwright, as CI does.
 | `js/engine/` | `engine.js` (`Engine`, `runReview`), `worker.js` + `rookery2.wasm` (the engine in its Web Worker), `engines.js` (the page's workers), `score.js` (win%, score text) |
 | `js/review/` | `analysis.js` (classification, accuracy), `liveReview.js` (a game still being played), `secondLook.js` (a deeper search of sacrifices marked as errors), `traps.js` (does the tempting capture backfire?), `classes.js`, `comments.js`, `exchange.js`, `openings.js` + `data/openings.txt` |
 | `js/rookie/` | `rookie.js` (notes, retry rules), `show.js` (the RookieTV script), `phrases.js` (Rookie's lines), `openingTalk.js` (openings and sidelines), `why.js` (what moves do and what went wrong), `spoken.js` (moves and names read aloud), `explain.js` + `mainline.js` (Explain tab) |
+| `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `table.js` (cards, Rookie's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
 | `js/look/` | `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
 | `js/ui/` | `state.js`, `position.js`, `session.js` (what a refresh keeps), `nav.js`, `reviewRun.js`, `playMode.js`, `lineReview.js` (labels side-line moves), `tv.js` (RookieTV) and one module per panel (`boardPanel`, `coach`, `retry`, `moveList`, `live`, `mateSound`, `explainView`, `summaryView`, `clockView`, `gamesView`) |
 
@@ -67,6 +75,12 @@ A review shares the game between up to six engines (`teamSize` in `engines.js`),
 stretches of neighbouring positions. On a six-core PC that is three to four times as fast as one
 engine. Over six 40-move games at depth 18 the move labels agreed with a depth 21 search as often
 as one engine's did (342 and 339 of 480).
+
+## The card engine
+
+`js/cards/cards.wasm` (0.3 MB) and `data/poker.bin` (poker's trained strategy, gzipped, 7.6 MB, fetched only when poker is
+opened) are built in the separate poker-blackjack repository with `web/build.sh`, which writes them as
+`web/dist/engine.bin` and `web/dist/strategy.bin`. Blackjack needs no strategy file.
 
 ## Deploy
 

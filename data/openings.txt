@@ -1,4 +1,4 @@
-# Opening book for Rookery Review: one line per opening, "SAN moves from the standard start | name".
+# Opening book for Double Check: one line per opening, "SAN moves from the standard start | name".
 # Every prefix of every line counts as theory. Lines starting with # are comments.
 e4 | King's Pawn Opening
 e4 e5 | King's Pawn Game

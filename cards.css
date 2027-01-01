@@ -1,0 +1,100 @@
+/* The card tables (cards.html). The rest of the page is app.css: same bar, panel, coach, buttons. */
+.cards-page { --table-w: calc(var(--board) + var(--evalbar-w) + 8px); --felt: color-mix(in srgb, var(--dark-sq) 58%, #17131f); }
+
+/* The felt takes the colour of the chess board's dark squares, so a board theme suits both. */
+.table {
+  width: var(--table-w); height: calc(var(--board) + 2 * var(--bar-h) + 8px); min-height: 520px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; padding: 14px;
+  background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--felt) 88%, #fff), var(--felt) 72%);
+  border-radius: var(--radius); box-shadow: inset 0 0 0 8px var(--panel-3), inset 0 0 0 9px rgba(0, 0, 0, .35), 0 4px 18px rgba(0, 0, 0, .3);
+  color: #fff; --w: calc(var(--board) * .115);
+}
+.seat { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+.who, .say { flex: 1; min-width: 0; line-height: 1.3; }
+.who { text-align: right; font-variant-numeric: tabular-nums; }
+.who b { display: block; font-size: 15px; }
+.dealer { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 5px; border-radius: 50%; background: var(--btn); color: var(--btn-ink); font-size: 11px; font-weight: 800; }
+.say { font-weight: 600; overflow-wrap: anywhere; }
+.cards { display: flex; justify-content: center; gap: calc(var(--w) * .1); flex: none; }
+#you, #hands { --w: calc(var(--board) * .14); }
+#pot { margin-top: 8px; text-align: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.c {
+  width: var(--w); height: calc(var(--w) * 1.4); border-radius: calc(var(--w) * .13); flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: #fbf7ef; color: #211c2b; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  font-size: calc(var(--w) * .48); font-weight: 800; line-height: 1; letter-spacing: -.03em; user-select: none; -webkit-user-select: none;
+}
+.c i { font: normal 1em/1 "Segoe UI Symbol", "Apple Symbols", sans-serif; }
+.c.hearts { color: #c2203a; } .c.diamonds { color: #1a58b8; } .c.clubs { color: #1c7040; }
+.c.back { border: calc(var(--w) * .07) solid #fbf7ef; background: conic-gradient(#8a5f1a 25%, #c48a2c 0 50%, #8a5f1a 0 75%, #c48a2c 0) 0 0 / calc(var(--w) * .22) calc(var(--w) * .22); }
+.c.slot { background: rgba(0, 0, 0, .13); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .2); }
+.c.new { animation: deal .28s both; }
+@keyframes deal { from { opacity: 0; transform: translateY(-16px); } }
+
+.hand { display: grid; justify-items: center; gap: 5px; padding: 6px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+.hand.on { box-shadow: 0 0 0 2.5px var(--accent-hi); }
+.hand small { font-size: 13px; font-weight: 500; }
+#bjRule { font-weight: 700; text-align: center; opacity: .9; }
+#hands { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.tight { gap: 0; }
+.tight .c { align-items: flex-start; padding-left: calc(var(--w) * .1); }
+.tight .c + .c { margin-left: calc(var(--w) * -.58); }
+#hands.many { --w: calc(var(--board) * .1); gap: 4px; }
+
+/* ---------------------------------------------------------------- Rookie's panel */
+#score { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+#coachBtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-hi); }
+.cards-page .bubble .btn-small { margin-top: 8px; }
+.cards-page .bubble progress { width: 100%; margin-top: 8px; accent-color: var(--btn); }
+.more { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.more:empty { display: none; }
+.more p { margin: 0; }
+.more details > :not(summary) { margin-top: 8px; }
+.more summary { cursor: pointer; color: var(--accent-hi); font-weight: 600; min-height: 28px; align-content: center; }
+.dim { color: var(--text-2); font-size: 13px; }
+.decision { background: rgba(255, 255, 255, .035); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.decision summary { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.decision summary b { margin-left: auto; white-space: nowrap; }
+.opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-variant-numeric: tabular-nums; }
+.opt div { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--panel-3); overflow: hidden; }
+.opt i { display: block; height: 100%; background: var(--accent); }
+.opt.did span:first-child { font-weight: 800; }
+.opt.did span:first-child::after { content: " (you)"; }
+
+/* ---------------------------------------------------------------- the buttons */
+.acts { display: grid; gap: 8px; }
+.acts .btn-secondary { min-height: 44px; padding-inline: 6px; }
+.acts .nav-row > button { flex: 1; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices.three { grid-template-columns: 1fr 1fr 1.3fr; }
+.choices .btn-secondary { min-height: 54px; font-size: 16px; flex-direction: column; gap: 0; line-height: 1.2; }
+.choices.many { grid-template-columns: repeat(3, 1fr); }
+.choices.many .btn-secondary { min-height: 46px; font-size: 14.5px; }
+.choices:not(.three, .many) button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.choices small { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.acts .btn-secondary:disabled { color: rgba(255, 255, 255, .35); }
+.acts .btn-secondary[aria-pressed="true"] { color: var(--accent-hi); box-shadow: inset 0 0 0 2px var(--accent); }
+.acts .btn-ghost { min-height: 40px; }
+#slide { display: grid; grid-template-columns: 46px 1fr 46px; gap: 10px; align-items: center; }
+#slide input { width: 100%; height: 44px; margin: 0; accent-color: var(--btn); }
+
+/* Piece sets do nothing at a card table. */
+.cards-page .th-grid:has(.th-pieces), .cards-page .th-sec:has(+ .th-grid .th-pieces), .cards-page .th-credit { display: none; }
+
+@media (max-width: 999px) {
+  .cards-page { --table-w: min(100%, 674px); }
+  .table { height: auto; min-height: 0; padding: 16px 14px 13px; gap: 9px; --w: min(11.4vw, 62px); }
+  .table[aria-label="Blackjack table"] { min-height: 268px; }
+  #you, #hands { --w: min(13.4vw, 74px); }
+  #hands.many { --w: min(10.4vw, 62px); }
+  #pot { margin-top: 5px; }
+  .cards-page .panel { width: var(--table-w); }
+  .cards-page .panel-head { padding-block: 8px; }
+  .cards-page .btn-big { font-size: 18px; padding: 11px 18px 15px; }
+}
+/* Stacked, with room to spare: the cards stay in sight above Rookie, as the chess board does. */
+@media (max-width: 999px) and (min-height: 620px) {
+  .table { position: sticky; top: 0; z-index: 15; }
+}
+@media (prefers-reduced-motion: reduce) { .c.new { animation: none; } }

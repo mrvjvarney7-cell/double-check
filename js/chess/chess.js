@@ -1,4 +1,4 @@
-// chess.js - chess rules for Rookery Review: legal moves, SAN, check, mate and draws.
+// chess.js - chess rules for Double Check: legal moves, SAN, check, mate and draws.
 //
 //   const b = new Board(fen);          // throws on a bad FEN
 //   b.legalMoves()                     // [{from, to, promotion, uci, san, piece, captured}]

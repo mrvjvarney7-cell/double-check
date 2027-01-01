@@ -173,7 +173,7 @@ function rookPiece() {
 
 let svgN = 0;
 
-/** Rookery Review logo: Rookie perched on a rook, in a gold badge. */
+/** Double Check logo: Rookie perched on a rook, in a gold badge. */
 export function logoSvg(size = 32) {
   const n = ++svgN;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 400 400" aria-hidden="true">`

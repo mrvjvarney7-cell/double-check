@@ -1,4 +1,4 @@
-// app.js - Rookery Review's entry point: creates the board and graph, wires the page's
+// app.js - the chess page's entry point: creates the board and graph, wires the page's
 // controls to the views, and shows the start screen.
 //
 //   ui/state.js      the state object S, the engines, the board and graph
@@ -12,7 +12,6 @@
 import { BoardView } from './look/board.js';
 import { EvalGraph } from './look/graph.js';
 import { initThemes } from './look/themes.js';
-import { isSoundOn, setSoundOn } from './look/sounds.js';
 import { getSetting } from './look/settings.js';
 import { formatScore } from './engine/score.js';
 import { ENGINE_NAME } from './engine/engine.js';
@@ -32,6 +31,7 @@ import { renderPlayers, renderArrows, lineArrow, renderDrawButtons, toggleDrawin
 import { renderNavState } from './ui/moveList.js';
 import { nextOfClass } from './ui/summaryView.js';
 import { bindClocks } from './ui/clockView.js';
+import { bindSoundButton } from './ui/soundButton.js';
 import { $, keepLayoutInWindow, showUnderBoard } from './ui/dom.js';
 
 function createStage() {
@@ -153,18 +153,6 @@ function bindReviewScreen() {
   lines.addEventListener('mouseleave', () => setHover(null));
 }
 
-function bindSound() {
-  const btn = $('soundBtn');
-  const draw = () => {
-    const on = isSoundOn();
-    btn.classList.toggle('off', !on);
-    btn.title = on ? 'Move sounds on (M)' : 'Move sounds off (M)';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  };
-  btn.addEventListener('click', () => { setSoundOn(!isSoundOn()); draw(); });
-  draw();
-}
-
 /** Keyboard: D draw, F flip, M sound, E explain, arrows / Home / End move, space best-move arrow. */
 function onKey(e) {
   const t = e.target;
@@ -204,7 +192,7 @@ function boot() {
   drawIcons();
   bindStartScreen();
   bindReviewScreen();
-  bindSound();
+  bindSoundButton();
   bindTv();
   document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', () => {
