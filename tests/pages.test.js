@@ -62,7 +62,7 @@ test('pages: chess and cards carry the same switch between the games', async () 
   const want = 'Chess chess.html,Poker cards.html#poker,Blackjack cards.html#blackjack';
   for (const page of ['chess.html', 'cards.html']) assert(await links(page) === want, page);
   const tiles = [...(await load('index.html')).querySelectorAll('.tile')].map((a) => a.getAttribute('href')).join();
-  assert(tiles === 'chess.html,cards.html#poker,cards.html#blackjack', 'a tile for each game');
+  assert(tiles === 'cards.html#poker,chess.html,cards.html#blackjack', 'a tile for each game, chess in the middle');
 });
 
 test('pages: every module a page needs is asked for at once, not one import at a time', async () => {
@@ -84,7 +84,7 @@ test('pages: every module a page needs is asked for at once, not one import at a
 test('pages: each game has its own bird, and every page agrees on which', async () => {
   const BIRDS = ['rook', 'magpie', 'jackdaw'], kinds = async (page, sel) => [...(await load(page)).querySelectorAll(sel)].map((e) => e.dataset.avatar || e.dataset.bird).join();
   assert(new Set(BIRDS.map((b) => birdSvg(b).replace(/birdClip\d+|rkSheenC\d+/g, ''))).size === 3, 'three drawings');
-  assert(await kinds('index.html', '.tile [data-avatar]') === BIRDS.join(), 'front door');
+  assert(await kinds('index.html', '.tile [data-avatar]') === 'magpie,rook,jackdaw', 'front door');
   assert(await kinds('engine.html', '[data-bird]') === BIRDS.join(), 'engines page');
   assert(await kinds('chess.html', '[data-avatar]').then((k) => /^rook(,rook)*$/.test(k)), 'chess');
   assert(await kinds('cards.html', '#panel [data-avatar]') === 'magpie' && await kinds('cards.html', '#bjPanel [data-avatar]') === 'jackdaw', 'cards');

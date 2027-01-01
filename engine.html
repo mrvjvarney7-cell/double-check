@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The engines · Double Check</title>
-<meta name="description" content="Three separate engines, three birds, all written from scratch: Rookery the rook for chess, Magpie for poker and Jackdaw for blackjack.">
+<meta name="description" content="The three engines behind Double Check, all written from scratch: Rookery for chess, Magpie for poker and Jackdaw for blackjack.">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
@@ -12,15 +12,12 @@
   <h1>The engines</h1>
   <p><a href="./">&larr; Back to Double Check</a></p>
 
-  <p>Three games, three separate engines. Each was written from scratch in Rust, knows one game only, and is named after a different
-  bird of the crow family.</p>
+  <p>Each game has an engine of its own, written from scratch in Rust and named after a bird of the crow family. They share no
+  training and no scores.</p>
   <ul class="birds">
-    <li><a href="#rookery"><span data-bird="rook"></span><b>Rookery</b><small>Chess</small></a>The rook: bare, pale face and a long bill. Rooks live in big, noisy colonies called
-      rookeries. Her name is Rookie.</li>
-    <li><a href="#magpie"><span data-bird="magpie"></span><b>Magpie</b><small>Poker</small></a>The magpie: black and white, with a blue wing and a long tail.
-      She plays against you and tells you how you did.</li>
-    <li><a href="#jackdaw"><span data-bird="jackdaw"></span><b>Jackdaw</b><small>Blackjack</small></a>The jackdaw: the smallest of the three, with a silver neck and pale eyes.
-      She counts every card and does the sums.</li>
+    <li><span data-bird="rook"></span><div><a href="#rookery">Rookery</a> plays chess. It learned from its own games.</div></li>
+    <li><span data-bird="magpie"></span><div><a href="#magpie">Magpie</a> plays poker. It practised against itself.</div></li>
+    <li><span data-bird="jackdaw"></span><div><a href="#jackdaw">Jackdaw</a> plays blackjack. It counts every card and does the sums.</div></li>
   </ul>
 
   <h2 id="rookery">Rookery: chess</h2>
@@ -82,8 +79,8 @@
   <h2>Who is who</h2>
   <ul>
     <li><b>Double Check</b> is this site.</li>
-    <li><b>Rookery</b>, <b>Magpie</b> and <b>Jackdaw</b> are the three engines, one for each game. They share no moves, scores or training.</li>
-    <li><b>Rookie</b> is Rookery's bird and your chess coach. She puts what the engine found into words. Magpie and Jackdaw speak for themselves.</li>
+    <li><b>Rookery</b>, <b>Magpie</b> and <b>Jackdaw</b> are the engines that do the analysis.</li>
+    <li><b>Rookie</b> is your chess coach. She puts what the engine found into words. Magpie and Jackdaw speak for themselves.</li>
     <li><b>RookieTV</b> is her show: your whole game, played on the board and talked through.</li>
     <li><b>Alice</b> is a natural voice for Rookie that you can download, on computers that can run her.</li>
   </ul>

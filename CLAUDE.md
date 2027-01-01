@@ -34,9 +34,9 @@ python -m http.server 8000 --bind 127.0.0.1
 - **One site, three games:** the glue is one question, "did you play that well?", kept apart from the
   result. All three share the top bar, panel, badges, error names, retry, themes and sounds. Scores are never
   combined: chess measures winning chances, poker chips, blackjack a share of the bet. `index.html` is the front door,
-  with a tile for each game.
+  with a tile for each game: chess larger in the middle, the card games either side.
 - **Cards are play money only.** No real-money features, links to casinos or adverts for them.
-- **Three engines, three birds**, and the site says so: Rookery the rook (chess), Magpie (poker), Jackdaw (blackjack). Each bird
+- **Three engines**, each with a bird. The birds are a small detail, never the headline: Rookery the rook (chess), Magpie (poker), Jackdaw (blackjack). Each bird
   fronts its own game only. Magpie and Jackdaw speak for themselves, as "I"; Rookery's bird is called Rookie. They are drawn in
   `js/look/birds.js` with each species' own marks. Magpie and Jackdaw share one WebAssembly file; its poker notes say "the engine",
   which `inMyWords` in `grades.js` turns into "I".
