@@ -7,8 +7,8 @@
 
 import { CLASS_COLORS } from './icons.js';
 
-const DARK = '#37314a';
-const LIGHT = '#eeedeb';
+const DARK = '#4a1620';
+const LIGHT = '#f6ecd8';
 const MID = 'rgba(140,138,135,.55)';
 
 export class EvalGraph {

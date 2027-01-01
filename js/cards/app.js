@@ -1,7 +1,8 @@
 // app.js - entry point of cards.html: poker and blackjack, one at a time, chosen by #poker or
 // #blackjack. Each game starts the first time it is opened and keeps its place after that.
 
-import { icon, logoSvg, coachSvg, svgUrl } from '../look/icons.js';
+import { logoSvg } from '../look/art.js';
+import { icon, coachSvg, svgUrl } from '../look/icons.js';
 import { getSetting } from '../look/settings.js';
 import { initThemes } from '../look/themes.js';
 import { $, keepLayoutInWindow } from '../ui/dom.js';
@@ -13,7 +14,16 @@ import { blackjack } from './blackjack.js';
 
 const GAMES = { poker, blackjack };
 const started = new Set();
-let game = '';
+let game = '', busy = true;
+
+/** The top bar: which game's engine this is, and whether it is working. */
+function drawStatus() {
+  const { engine } = GAMES[game];
+  $('engineTag').textContent = `Powered by ${engine}`;
+  $('engineTag').href = `engine.html#${engine.toLowerCase()}`;
+  $('engineStatus').dataset.state = busy ? 'busy' : 'ready';
+  $('engineStatusText').textContent = `${engine} ${busy ? 'thinking' : 'ready'}`;
+}
 
 function open() {
   const next = GAMES[location.hash.slice(1)] ? location.hash.slice(1) : 'poker';
@@ -26,6 +36,7 @@ function open() {
   }
   $('panelTitle').textContent = GAMES[game].title;
   document.title = `${GAMES[game].title} · Double Check`;
+  drawStatus();
   $('score').textContent = '';
   scrollTo(0, 0);
   const name = game;
@@ -47,7 +58,7 @@ for (const el of document.querySelectorAll('[data-avatar]')) el.innerHTML = coac
 initThemes($('themeBtn'), { onPieceSet: () => {} });
 bindSoundButton();
 bindCoach();
-onBusy((busy) => { $('engineStatus').dataset.state = busy ? 'busy' : 'ready'; $('engineStatusText').textContent = busy ? 'Engine thinking' : 'Engine ready'; });
+onBusy((on) => { busy = on; drawStatus(); });
 for (const g of Object.values(GAMES)) g.bind();
 addEventListener('hashchange', open);
 addEventListener('keydown', (e) => {

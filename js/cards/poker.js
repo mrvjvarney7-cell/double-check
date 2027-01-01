@@ -1,10 +1,14 @@
-// poker.js - heads-up no-limit hold'em against the engine, with Rookie grading each decision.
+// poker.js - heads-up no-limit hold'em against Magpie, the poker engine, with Rookie grading each decision.
 
+import { chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { call, loadPoker } from './engine.js';
 import { gradeOf, lesson, topOption } from './grades.js';
 import { q, wait, up1, store, coachOn, card, back, slot, dealt, speak, toTable, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
+const ENGINE = 'Magpie';
+/** The engine's own notes call it "the engine"; here it has a name. */
+const named = (text) => esc(text.replace(/\bthe engine\b/gi, ENGINE));
 const BB = 100;
 const STREETS = ['Preflop', 'Flop', 'Turn', 'River'];
 const fmt = (n) => Math.round(n).toLocaleString('en');
@@ -21,33 +25,33 @@ let visible = () => false;
 // ---- Rookie's words
 const bars = (a, did) => a.options.filter((o) => o.p >= 0.005 || o.text === did).sort((x, y) => y.p - x.p).map((o) =>
   `<div class="opt${o.text === did ? ' did' : ''}"><span>${esc(up1(o.text))}</span><span>${Math.round(o.p * 100)}%${o.ev == null ? '' : ` · ${bb(o.ev)} bb`}</span><div><i style="width:${o.p * 100}%"></i></div></div>`).join('')
-  + `<p class="dim">${a.options.some((o) => o.ev != null) ? 'How often the engine makes each play, and what it is worth compared with folding, in big blinds.' : 'How often the engine makes each play. Before the turn it can’t put a value in chips on them.'}</p>`;
+  + `<p class="dim">${a.options.some((o) => o.ev != null) ? 'How often Magpie makes each play, and what it is worth compared with folding, in big blinds.' : 'How often Magpie makes each play. Before the turn it can’t put a value in chips on them.'}</p>`;
 const makeup = (a) => {
   if (!a.makeup) return '';
   const m = a.makeup.map((x) => Math.round(x * 100));
-  return `<p class="dim">Engine's likely hands: ${m[0]}% two pair or better, ${m[1]}% one pair, ${m[2]}% nothing yet.</p>`;
+  return `<p class="dim">${ENGINE}'s likely hands: ${m[0]}% two pair or better, ${m[1]}% one pair, ${m[2]}% nothing yet.</p>`;
 };
 const cost = (r) => (r.loss ? ` Cost about ${Math.abs(Math.round(r.loss / 10) / 10)} bb.` : '');
-const details = (r) => `<p>${esc(r.advice.why)}</p>${makeup(r.advice)}${bars(r.advice, r.did)}`;
-const graded = (r) => { const g = gradeOf(r); return `${head(`${g.label}: ${esc(r.did)}`, g.cls)}<p>${esc(r.note)}${cost(r)}</p>`; };
+const details = (r) => `<p>${named(r.advice.why)}</p>${makeup(r.advice)}${bars(r.advice, r.did)}`;
+const graded = (r) => { const g = gradeOf(r); return `${head(`${g.label}: ${esc(r.did)}`, g.cls)}<p>${named(r.note)}${cost(r)}</p>`; };
 
 function panel() {
   const v = S.v, rs = v.reviews, last = rs[rs.length - 1];
-  const log = v.log.length ? `<details><summary>Hand so far</summary>${v.log.map((l) => `<div class="dim">${STREETS[l.street]}: ${l.you ? 'you' : 'engine'} ${esc(l.text)}</div>`).join('')}</details>` : '';
+  const log = v.log.length ? `<details><summary>Hand so far</summary>${v.log.map((l) => `<div class="dim">${STREETS[l.street]}: ${l.you ? 'You' : ENGINE} ${esc(l.text)}</div>`).join('')}</details>` : '';
   if (v.done && S.over) {
     const w = v.won > 0 ? `You win ${fmt(v.won)}` : v.won < 0 ? `You lose ${fmt(-v.won)}` : 'Split pot';
-    const how = v.folded ? (v.won > 0 ? 'The engine folded.' : 'You folded.') : `You: ${v.yourHand}. Engine: ${v.engineHand}.`;
+    const how = v.folded ? (v.won > 0 ? `${ENGINE} folded.` : 'You folded.') : `You: ${v.yourHand}. ${ENGINE}: ${v.engineHand}.`;
     const t = S.stats, coach = coachOn() && rs.length;
     return speak('#panel', `${head(w)}<p>${how}</p>${coach ? `<p><b>${lesson(v.won, rs)}</b></p>${retryButton(rs.filter((r, i) => S.spots[i] && gradeOf(r).error).length)}` : ''}`,
-      (v.folded && !S.show ? '<button type="button" class="btn-secondary" id="show">Show the engine\'s cards</button>' : '')
-      + (coach ? rs.map((r) => decision(STREETS[r.street], r, `<p>${esc(r.note)}${cost(r)}</p>${details(r)}`)).join('') : '')
+      (v.folded && !S.show ? `<button type="button" class="btn-secondary" id="show">Show ${ENGINE}'s cards</button>` : '')
+      + (coach ? rs.map((r) => decision(STREETS[r.street], r, `<p>${named(r.note)}${cost(r)}</p>${details(r)}`)).join('') : '')
       + (coach && t.all ? `<p class="dim">${Math.round(t.good / t.all * 100)}% of your poker decisions have been good, over ${t.hands} hand${t.hands === 1 ? '' : 's'}.</p>` : '') + log);
   }
-  if (!v.yourTurn) return speak('#panel', coachOn() && last ? graded(last) : head(v.done ? 'Turning the cards over' : 'The engine is thinking'), log);
+  if (!v.yourTurn) return speak('#panel', coachOn() && last ? graded(last) : head(v.done ? 'Turning the cards over' : `${ENGINE} is thinking`), log);
   if (!coachOn()) return speak('#panel', head('Your move'), log);
-  if (S.hint && v.advice) return speak('#panel', `${head(`The engine would ${esc(topOption(v.advice.options).text)}`, 'best')}<p>${esc(v.advice.why)}</p>`, makeup(v.advice) + bars(v.advice) + log);
+  if (S.hint && v.advice) return speak('#panel', `${head(`${ENGINE} would ${esc(topOption(v.advice.options).text)}`, 'best')}<p>${named(v.advice.why)}</p>`, makeup(v.advice) + bars(v.advice) + log);
   const ask = `<button type="button" class="btn-secondary btn-small" id="hint"${S.hint ? ' disabled' : ''}>${S.hint ? 'Working it out…' : 'Show me a hint'}</button>`;
-  speak('#panel', (last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you how the engine would have played it.</p>`) + ask,
+  speak('#panel', (last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you how ${ENGINE} would have played it.</p>`) + ask,
     (last ? `<details><summary>Why?</summary>${details(last)}</details>` : '') + log);
 }
 
@@ -58,7 +62,7 @@ const lastSay = (you) => { const v = S.v, l = v.log.filter((e) => e.you === you)
 function draw() {
   const v = S.v, showdown = v.done && !v.folded;
   const who = (name, stack, btn) => `<b>${name}${btn ? '<span class="dealer" title="Dealer button">D</span>' : ''}</b><span>${fmt(stack)}</span>`;
-  q('#engine .who').innerHTML = who('Engine', v.stacks[1], !v.button);
+  q('#engine .who').innerHTML = who(ENGINE, v.stacks[1], !v.button);
   q('#you .who').innerHTML = who('You', v.stacks[0], v.button);
   q('#engine .cards').innerHTML = v.engine && (showdown || S.show) ? v.engine.map((c) => card(c)).join('') : back + back;
   q('#you .cards').innerHTML = v.you.map((c) => card(c)).join('');
@@ -67,7 +71,7 @@ function draw() {
   let k = 0;
   q('#cards').innerHTML = [0, 1, 2, 3, 4].map((i) => (v.board[i] ? card(v.board[i], i < S.shown ? -1 : k++) : slot)).join('');
   S.shown = v.board.length;
-  q('#pot').textContent = `Pot ${fmt(v.pot)}`;
+  q('#pot').innerHTML = `<span class="chips">${chipsFor(v.pot)}</span>Pot ${fmt(v.pot)}`;
   if (visible()) score();
   controls();
   if (!retrying()) panel();
@@ -162,11 +166,12 @@ function retry() {
     .map(({ r, spot }) => ({ r, spot, title: STREETS[r.street].toLowerCase(), pot: spot.pot, details: details(r) }));
   S.busy = true; S.show = false;
   const put = (v) => { S.v = v; S.shown = v.board.length; draw(); };
-  startRetry('#panel', items, { show: (x) => put(x.spot), done: () => { S.busy = false; S.show = shownCards; put(real); } });
+  startRetry('#panel', items, { engine: ENGINE, show: (x) => put(x.spot), done: () => { S.busy = false; S.show = shownCards; put(real); } });
 }
 
 export const poker = {
   title: 'Poker',
+  engine: ENGINE,
   /** First opening: the strategy is downloaded once, then the first hand is dealt. */
   start(isVisible) {
     visible = isVisible;

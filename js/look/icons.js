@@ -1,4 +1,4 @@
-// icons.js - classification badges, UI icons, logo and coach avatar (all original SVG).
+// icons.js - classification badges, UI icons and Rookie (all original SVG). Cards, chips and the logo are in art.js.
 
 export const CLASS_COLORS = {
   brilliant: '#c08cff', great: '#5cc4f2', best: '#4fc98a', excellent: '#8fd3a8',
@@ -17,7 +17,7 @@ export const CLASS_LABELS = {
   miss: 'Missed chance', blunder: 'Blunder', forced: 'Only move',
 };
 
-const INK = '#1c1626';
+const INK = '#1d0b0e';
 const line = (d, w = 2.2) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const solid = (d) => `<path d="${d}" fill="${INK}" fill-rule="evenodd"/>`;
 
@@ -37,15 +37,14 @@ const GLYPHS = {
   forced: () => solid('M5.8 11h8.4v5.6H5.8z') + line('M7.6 11V9.6a2.4 2.4 0 0 1 4.8 0V11', 1.6),
 };
 
-// The badge is the top of a rook: three battlements over a rounded wall.
-const TOWER = 'M1.8 3.4a1 1 0 0 1 1-1h2.4a.8.8 0 0 1 .8.8v1.4h2V3.2a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8v1.4h2V3.2a.8.8 0 0 1 .8-.8h2.4a1 1 0 0 1 1 1V14.4A4.6 4.6 0 0 1 13.6 19H6.4a4.6 4.6 0 0 1-4.6-4.6z';
-
-/** Move badge as an SVG string. */
+/** Move badge as an SVG string: a little casino chip. */
 export function icon(cls, size = 20) {
   const color = CLASS_COLORS[cls];
   if (!color) return '';
   return `<svg class="cls-icon" width="${size}" height="${size}" viewBox="0 0 20 20" aria-label="${CLASS_LABELS[cls]}" role="img">`
-    + `<path d="${TOWER}" fill="${color}" stroke="rgba(0,0,0,.35)" stroke-width=".7"/>${GLYPHS[cls]()}</svg>`;
+    + `<circle cx="10" cy="10" r="9.400" fill="${color}" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>`
+    + '<circle cx="10" cy="10" r="8.300" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.500" pathLength="48" stroke-dasharray="3 5" stroke-dashoffset="1.500"/>'
+    + `<g transform="translate(0 -1.700)">${GLYPHS[cls]()}</g></svg>`;
 }
 
 const UI = {
@@ -152,37 +151,12 @@ function rookieBird(id, withReactions = false) {
     + part('beak', withReactions)
     + `<ellipse cx="146" cy="88" rx="6" ry="3.4" fill="#e88aa0" opacity=".6"/>`
     + `<g class="rk-eye">${part('eye', withReactions)}</g>${part('brow', withReactions)}</g>`
+    // dressed for the tables
+    + '<g stroke="#4d0712" stroke-width="2" stroke-linejoin="round" fill="#c41a33"><path d="M118 117L96 104C92 112 92 124 97 131ZM124 117L146 104C150 112 150 124 145 131Z"/><rect x="114" y="110" width="14" height="14" rx="4" fill="#e7b850"/></g>'
     + extras + `</g>`;
 }
 
-function rookPiece() {
-  const o = 'stroke="#262421" stroke-width="5" stroke-linejoin="round"';
-  return '<ellipse cx="200" cy="352" rx="104" ry="9" fill="#000" opacity=".2"/>'
-    + `<path d="M114 351c0-14 8-22 20-22h132c12 0 20 8 20 22z" fill="#f4efe2" ${o}/>`
-    + '<path d="M232 333h34c8 0 13 6 14 14h-48z" fill="#ddd3bd"/>'
-    + `<rect x="128" y="315" width="144" height="14" rx="5" fill="#f4efe2" ${o}/>`
-    + `<path d="M150 255h100l8 60h-116z" fill="#f4efe2" ${o}/>`
-    + '<path d="M222 258h26l7 54h-33z" fill="#ddd3bd"/>'
-    + '<path d="M154 275h92M152 295h96M200 257v18M177 275v20M223 275v20M188 295v18M212 295v18" stroke="#cbc0a8" stroke-width="2.5"/>'
-    + `<path d="M150 255h100l8 60h-116z" fill="none" ${o}/>`
-    + `<rect x="136" y="243" width="128" height="12" rx="4" fill="#f4efe2" ${o}/>`
-    + `<path d="M130 205h30v14h20v-14h40v14h20v-14h30v38h-140z" fill="#f4efe2" ${o}/>`
-    + '<path d="M244 209h22v30h-22z" fill="#ddd3bd"/>'
-    + `<path d="M130 205h30v14h20v-14h40v14h20v-14h30v38h-140z" fill="none" ${o}/>`;
-}
-
 let svgN = 0;
-
-/** Double Check logo: Rookie perched on a rook, in a gold badge. */
-export function logoSvg(size = 32) {
-  const n = ++svgN;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 400 400" aria-hidden="true">`
-    + `<defs><radialGradient id="rkBg${n}" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#f4c765"/>`
-    + `<stop offset="1" stop-color="#cf8f2a"/></radialGradient><clipPath id="rkBadge${n}"><circle cx="200" cy="200" r="186"/></clipPath></defs>`
-    + `<circle cx="200" cy="200" r="198" fill="#7a5216"/><circle cx="200" cy="200" r="186" fill="url(#rkBg${n})"/>`
-    + `<g clip-path="url(#rkBadge${n})"><g transform="translate(0 15)">${rookPiece()}</g></g>`
-    + `<g transform="translate(85 -8) scale(1.15)">${rookieBird(`L${n}`)}</g></svg>`;
-}
 
 /** Coach avatar: Rookie, head and shoulders, in a gold circle. Carries the reaction faces. */
 export function coachSvg(size = 56) {
@@ -215,21 +189,21 @@ export function studioSvg() {
   // rain for a gloomy show: drops repeat every 18 down, so the fall has no seam
   const rain = Array.from({ length: 44 }, (_, i) => `M${(i * 13) % 70} ${Math.floor(i / 11) * 18 - 18 + ((i * 7) % 18)}l-1.5 6`).join('');
   return `<svg class="tv-set" viewBox="0 0 400 225" aria-hidden="true">`
-    + `<defs><radialGradient id="tvGlow" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#65478f"/><stop offset="1" stop-color="#231839"/></radialGradient>`
+    + `<defs><radialGradient id="tvGlow" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#9a1d30"/><stop offset="1" stop-color="#33080e"/></radialGradient>`
     + `<linearGradient id="tvNight" x2="0" y2="1"><stop offset="0" stop-color="#0e1636"/><stop offset="1" stop-color="#33467f"/></linearGradient>`
     + `<pattern id="tvFoam" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0h20L10 10z" fill="#fff" opacity=".05"/><path d="M0 20h20L10 10z" opacity=".16"/></pattern>`
     + `<clipPath id="tvPane"><rect width="68" height="54"/></clipPath></defs>`
     + `<rect width="400" height="225" fill="url(#tvGlow)"/>`
     // soundproof foam behind Rookie
-    + `<rect x="136" y="24" width="120" height="140" rx="3" fill="#3b2a5c"/><rect x="136" y="24" width="120" height="140" rx="3" fill="url(#tvFoam)"/>`
+    + `<rect x="136" y="24" width="120" height="140" rx="3" fill="#6d1322"/><rect x="136" y="24" width="120" height="140" rx="3" fill="url(#tvFoam)"/>`
     // the wall screen's frame; the board itself is #tvScreen, laid over it
-    + `<rect x="13" y="17" width="106" height="106" rx="5" fill="#0d0a16" stroke="#4d3d70" stroke-width="2"/>`
-    + `<path d="M58 123h16v5H58z" fill="#0d0a16"/><circle cx="114" cy="118.5" r="1.2" fill="#4fc98a"/>`
+    + `<rect x="13" y="17" width="106" height="106" rx="5" fill="#140405" stroke="#a67c33" stroke-width="2"/>`
+    + `<path d="M58 123h16v5H58z" fill="#140405"/><circle cx="114" cy="118.5" r="1.2" fill="#4fc98a"/>`
     // shelf under it
     + `<rect x="10" y="170" width="112" height="5" rx="2" fill="#8a5a2b"/><path d="M20 175v7M112 175v7" stroke="#5f3c1b" stroke-width="3"/>`
     + at(15, 170, books) + at(66, 170, rook) + at(94, 170, cup)
     // neon sign
-    + `<g class="tv-sign"><rect x="270" y="20" width="118" height="36" rx="9" fill="#160f26" stroke="#ff7ab8" stroke-width="2.5"/>`
+    + `<g class="tv-sign"><rect x="270" y="20" width="118" height="36" rx="9" fill="#1c0508" stroke="#ff7ab8" stroke-width="2.5"/>`
     + `<text x="329" y="45.5" text-anchor="middle" font-size="21" font-weight="800" fill="#ffd6ea" textLength="98" lengthAdjust="spacingAndGlyphs">RookieTV</text></g>`
     // window: night sky, moon, a branch with a sleeping neighbour
     + at(316, 68, `<rect x="-4" y="-4" width="76" height="62" rx="3" fill="#a56b35"/><g clip-path="url(#tvPane)"><rect width="68" height="54" fill="url(#tvNight)"/>${stars}`
@@ -238,7 +212,7 @@ export function studioSvg() {
     // poster
     + at(270, 66, '<rect width="34" height="44" rx="1.5" fill="#f4e7c8"/><rect x="2.5" y="2.5" width="29" height="39" fill="none" stroke="#c0504f"/>'
       + '<text x="17" y="16" text-anchor="middle" font-size="9" font-weight="800" fill="#c0504f">CAW</text><path d="M10 36v-3l2-2v-6h-2v-5h3v2h2.5v-2h3v2H21v-2h3v5h-2v6l2 2v3z" fill="#2b2440"/>', ' rotate(-3)')
-    + `<path d="M0 3Q100 23 200 3T400 3" stroke="#120d1f" fill="none"/>${lights}`
+    + `<path d="M0 3Q100 23 200 3T400 3" stroke="#1a0508" fill="none"/>${lights}`
     + `</svg><svg class="tv-screen" id="tvScreen" viewBox="0 0 80 80" aria-hidden="true"></svg>`
     + `<div class="tv-rookie" id="tvRookie"><svg viewBox="0 0 210 215" aria-hidden="true"><g transform="translate(210) scale(-1 1)">${rookieBird('TV', true)}</g></svg></div>`
     + `<svg class="tv-desk" viewBox="0 0 400 225" aria-hidden="true">`
@@ -266,7 +240,7 @@ export function studioBoard(fen, lit, url) {
     let c = 0;
     for (const ch of row.replace(/\d/g, (d) => '.'.repeat(Number(d)))) {
       const on = lit.includes(`${'abcdefgh'[c]}${8 - r}`);
-      out += `<rect x="${c * 10}" y="${r * 10}" width="10" height="10" fill="${on ? '#e8c65a' : (r + c) % 2 ? '#8c7096' : '#efe6d8'}"/>`;
+      out += `<rect x="${c * 10}" y="${r * 10}" width="10" height="10" fill="${on ? '#e8c65a' : (r + c) % 2 ? '#96443a' : '#f0dfc2'}"/>`;
       if (ch !== '.') out += `<image x="${c * 10}" y="${r * 10}" width="10" height="10" href="${url((ch < 'a' ? 'w' : 'b') + ch.toUpperCase())}"/>`;
       c++;
     }

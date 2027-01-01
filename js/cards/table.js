@@ -1,6 +1,7 @@
 // table.js - what both card games share: drawing cards, Rookie's panel, saved numbers, and
 // retrying a decision.
 
+import { cardFace } from '../look/art.js';
 import { icon, classText, classTextOnWhite } from '../look/icons.js';
 import { react, reactRookie } from '../look/reactions.js';
 import { playSound } from '../look/sounds.js';
@@ -22,15 +23,15 @@ export const store = {
 export const coachOn = () => store.get('coach', true);
 
 // ---- cards
-const SUIT = { s: ['♠', 'spades'], h: ['♥', 'hearts'], d: ['♦', 'diamonds'], c: ['♣', 'clubs'] };
+const SUIT = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
 const STEP = 260;                 // ms between dealt cards
 
 /** A face-up card, 'Th' style; `nth` (0, 1, ...) makes it the nth newly dealt one. */
 export function card(c, nth = -1) {
-  const [glyph, name] = SUIT[c[1]], r = c[0] === 'T' ? '10' : c[0];
-  return `<div class="c ${name}${nth >= 0 ? ' new' : ''}" role="img" aria-label="${r} of ${name}"${nth >= 0 ? ` style="animation-delay:${nth * STEP}ms"` : ''}>${r}<i aria-hidden="true">${glyph}\uFE0E</i></div>`;
+  const r = c[0] === 'T' ? '10' : c[0];
+  return `<div class="c${nth >= 0 ? ' new' : ''}" role="img" aria-label="${r} of ${SUIT[c[1]]}"${nth >= 0 ? ` style="animation-delay:${nth * STEP}ms"` : ''}>${cardFace(c)}</div>`;
 }
-export const back = '<div class="c back" role="img" aria-label="Face-down card"></div>';
+export const back = '<div class="c back" role="img" aria-label="Face-down card"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 1L59 30 30 59 1 30z" fill="#5d0814" stroke="#e7c577" stroke-width="2"/><path d="M15 31l8 8 13-16M28 35l4.500 4L46 23" fill="none" stroke="#f3cf82" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
 export const slot = '<div class="c slot"></div>';
 
 /** Sound for `n` cards being dealt; resolves to how long that takes. */
@@ -72,8 +73,8 @@ const choice = (t) => (/all-in/.test(t) ? 'All-in' : up1(t));
 let stopRetry = null;
 export const retrying = () => !!stopRetry;
 
-/** items: [{title, r, pot?, details}]. show(item) puts the table back; done() restores it. */
-export function startRetry(panel, items, { show, done }) {
+/** items: [{title, r, pot?, details}]. show(item) puts the table back; done() restores it. `engine`: its name. */
+export function startRetry(panel, items, { engine, show, done }) {
   const foot = q('#retryFoot');
   let at = 0, wrong = [];
   const finish = () => { foot.hidden = true; stopRetry = null; done(); };
@@ -88,7 +89,7 @@ export function startRetry(panel, items, { show, done }) {
   const answer = (o) => {
     const { r, details } = items[at], best = topOption(r.advice.options).text;
     speak(panel, head(o ? `That's it: ${esc(o)}` : `The answer: ${esc(best)}`, o ? 'great' : 'best')
-      + `<p>${o && o !== best ? `That's good. The engine's first choice is to ${esc(best)}.` : o ? "That's the engine's first choice." : 'Have a look at why, then try it in a real hand.'}</p>`, details);
+      + `<p>${o && o !== best ? `That's good. ${engine}'s first choice is to ${esc(best)}.` : o ? `That's ${engine}'s first choice.` : 'Have a look at why, then try it in a real hand.'}</p>`, details);
     if (o) { reactRookie('great', q(`${panel} .coach-id`)); playSound('great'); }
     foot.innerHTML = `<button type="button" class="btn-primary btn-big" data-next>${at + 1 < items.length ? 'Next one' : 'Back to the result'}</button>`;
   };

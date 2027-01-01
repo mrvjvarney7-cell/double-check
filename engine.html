@@ -4,15 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The engines · Double Check</title>
-<meta name="description" content="Rookery2 is the chess engine behind Double Check: written from scratch, with its own neural network, and rated about 2880 in blitz on Lichess.">
+<meta name="description" content="The three engines behind Double Check, all written from scratch: Rookery2 for chess, Magpie for poker and Jackdaw for blackjack.">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <main>
-  <h1>Rookery2, the engine</h1>
+  <h1>The engines</h1>
   <p><a href="./">&larr; Back to Double Check</a></p>
 
-  <h2>What it is</h2>
+  <p>Each game has an engine of its own, written from scratch in Rust and named after a bird of the crow family.</p>
+  <ul>
+    <li><a href="#rookery2"><b>Rookery2</b></a> plays chess. It learned from its own games.</li>
+    <li><a href="#magpie"><b>Magpie</b></a> plays poker. It practised against itself.</li>
+    <li><a href="#jackdaw"><b>Jackdaw</b></a> plays blackjack. It counts every card and does the sums.</li>
+  </ul>
+
+  <h2 id="rookery2">Rookery2: chess</h2>
   <p>Rookery2 is this site's own chess engine. It is written from scratch in Rust: not a copy or a version of Stockfish or any
   other engine. It judges positions with a neural network trained only on games the engine played against itself.</p>
 
@@ -51,26 +58,32 @@
   <h2>When it can be wrong</h2>
   <p>Fortresses, long endgames and deep sacrifices are hard for it at these depths. Sacrifices it first marks as errors get a
   second, deeper look. For more certainty, choose Deep under "More ways to start", or check the position with another engine.</p>
-  <h2 id="cards">The card engine</h2>
-  <p>Poker and blackjack have an engine of their own, also written from scratch in Rust. It has no neural network.</p>
-  <p><b>Poker</b> (two players, no-limit hold'em) learned the early rounds by playing 140 million practice hands against itself, and works
-  out the turn and river as you play. It mixes its plays on purpose, so a play it makes some of the time counts as good. Before the
-  turn it knows how often it would make a play but not what the play is worth, so those grades say "Unusual" or "Likely mistake". Over 2,000
-  hands against Slumbot, a strong public poker bot, it lost 35 big blinds per 100 hands, give or take 80: too few hands to say which is better.</p>
-  <p><b>Blackjack</b> needs no training. It works out the value of every choice from the exact cards left in the shoe. With perfect
-  play the house still keeps about half a percent of each bet.</p>
+
+  <h2 id="magpie">Magpie: poker</h2>
+  <p>Magpie plays two-player no-limit hold'em. It has no neural network. It learned the early rounds by playing 140 million practice
+  hands against itself, and works out the turn and river as you play. It mixes its plays on purpose, so a play it makes some of the time
+  counts as good. Before the turn it knows how often it would make a play but not what the play is worth, so those grades say "Unusual"
+  or "Likely mistake".</p>
+  <p>Over 2,000 hands against Slumbot, a strong public poker bot, it lost 35 big blinds per 100 hands, give or take 80: too few hands to
+  say which is better.</p>
+
+  <h2 id="jackdaw">Jackdaw: blackjack</h2>
+  <p>Jackdaw needs no training. It works out the value of every choice from the exact cards left in the shoe. With perfect play the house
+  still keeps about half a percent of each bet.</p>
+
+  <h2>Comparing the games</h2>
   <p>A blunder means the same kind of thing at every table, but the scores can't be compared: chess errors are measured in winning
   chances, poker's in chips and blackjack's as a share of your bet.</p>
 
   <h2>Who is who</h2>
   <ul>
     <li><b>Double Check</b> is this site.</li>
-    <li><b>Rookery2</b> is the engine that does the analysis.</li>
-    <li><b>Rookie</b> is the bird, your coach. She puts what the engine found into words.</li>
+    <li><b>Rookery2</b>, <b>Magpie</b> and <b>Jackdaw</b> are the engines that do the analysis.</li>
+    <li><b>Rookie</b> is the bird, your coach. She puts what they found into words.</li>
     <li><b>RookieTV</b> is her show: your whole game, played on the board and talked through.</li>
     <li><b>Alice</b> is a natural voice for Rookie that you can download, on computers that can run her.</li>
   </ul>
-  <nav aria-label="Site"><a href="./">Chess</a> · <a href="cards.html#poker">Poker</a> · <a href="cards.html#blackjack">Blackjack</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="credits.html">Credits</a> · <a href="engine.html">The engines</a></nav>
+  <nav aria-label="Site"><a href="./">Home</a> · <a href="chess.html">Chess</a> · <a href="cards.html#poker">Poker</a> · <a href="cards.html#blackjack">Blackjack</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="credits.html">Credits</a> · <a href="engine.html">The engines</a></nav>
 </main>
 </body>
 </html>

@@ -1,16 +1,18 @@
 /* The text pages: credits, privacy, terms. */
-body { margin: 0; background: #26222f; color: #ffffffde; font: 15px/1.55 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+body { margin: 0; min-height: 100vh; border-top: 3px solid #c8983f; background: radial-gradient(ellipse 90% 480px at 50% 0, rgba(255, 176, 92, .18), transparent) #2f090f; color: #ffffffde; font: 15px/1.55 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
 h1 { font-size: 26px; margin: 0 0 6px; } h2 { font-size: 18px; margin: 32px 0 8px; }
-a { color: #f0bd5e; } p { color: #ffffffb3; }
-table { width: 100%; border-collapse: collapse; background: #1d1a25; border-radius: 8px; overflow: hidden; }
+a { color: #f3cf82; } p { color: #ffffffb3; }
+table { width: 100%; border-collapse: collapse; background: #200609; border-radius: 8px; overflow: hidden; }
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #ffffff14; vertical-align: middle; }
 th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #ffffffb3; }
 td img { width: 34px; height: 34px; vertical-align: middle; }
 tbody th { font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 600; width: 46%; }
-td:first-child { background: linear-gradient(90deg, #efe6d8 50%, #8c7096 50%); width: 76px; text-align: center; }
+td:first-child { background: linear-gradient(90deg, #f0dfc2 50%, #96443a 50%); width: 76px; text-align: center; }
 code { color: #ffffff99; font-size: 12.5px; }
 li { color: #ffffffb3; margin: 4px 0; }
 a:focus-visible, button:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
-button { font: inherit; font-weight: 600; color: #fff; background: #37324a; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button { font: inherit; font-weight: 600; color: #fff; background: #52151f; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 nav { margin-top: 40px; padding-top: 14px; border-top: 1px solid #ffffff24; }
+h1, h2 { font-family: "Bodoni 72", Didot, "Bodoni MT", "Playfair Display", "Times New Roman", "Noto Serif", serif; color: #f3cf82; }
+h1 { font-size: 32px; } h2 { font-size: 21px; }

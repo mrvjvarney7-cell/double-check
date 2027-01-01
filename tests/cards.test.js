@@ -1,5 +1,6 @@
 import { test, assert } from './harness.js';
 import { gradeOf, lesson, goodAnswer, topOption } from '../js/cards/grades.js';
+import { cardFace, chipsFor } from '../js/look/art.js';
 import { boot, call } from '../js/cards/engine.js';
 
 const poker = [{ text: 'fold', p: 0.02, ev: 0 }, { text: 'call', p: 0.9, ev: 300 }, { text: 'raise to 900', p: 0.08, ev: 295 }];
@@ -27,6 +28,12 @@ test('cards: a retry accepts what the engine plays, or what is worth as much', (
   const bj = [{ text: 'hit', ev: -0.2 }, { text: 'stand', ev: -0.35 }];
   assert(topOption(bj).text === 'hit' && goodAnswer(bj[0], bj) && !goodAnswer(bj[1], bj));
   assert(!goodAnswer({ text: 'fold', p: 0.01, ev: null }, [], 500), 'no value known: only regular plays count');
+});
+
+test('cards: all 52 faces are drawn and differ, and chips add up', () => {
+  const faces = [...'23456789TJQKA'].flatMap((r) => [...'shdc'].map((u) => cardFace(r + u)));
+  assert(new Set(faces).size === 52 && !faces.some((f) => /undefined|NaN/.test(f)));
+  assert(chipsFor(160).split('<svg').length - 1 === 3, '100 + 50 + 10');
 });
 
 test('cards: the blackjack engine deals, advises and grades', async () => {

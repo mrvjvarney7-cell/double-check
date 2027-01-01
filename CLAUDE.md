@@ -1,7 +1,7 @@
 # Double Check: guide for Claude
 
-A static site that reviews chess games with the Rookery2 engine, and coaches poker and blackjack with a
-second engine, both as WebAssembly in the visitor's browser. No server, no build step, no dependencies. This repository and the site are **public**:
+A static site that reviews chess games with the Rookery2 engine, and coaches poker and blackjack with
+engines of their own, all as WebAssembly in the visitor's browser. No server, no build step, no dependencies. This repository and the site are **public**:
 never put personal details, private paths or tokens in it.
 
 Read `README.md` first: it has the code map, the engine and the deploy.
@@ -33,8 +33,13 @@ python -m http.server 8000 --bind 127.0.0.1
 
 - **One site, three games:** the glue is Rookie's question, "did you play that well?", kept apart from the
   result. All three share the top bar, panel, badges, error names, retry, themes and sounds. Scores are never
-  combined: chess measures winning chances, poker chips, blackjack a share of the bet. Chess opens first.
+  combined: chess measures winning chances, poker chips, blackjack a share of the bet. `index.html` is the front door,
+  with a tile for each game.
 - **Cards are play money only.** No real-money features, links to casinos or adverts for them.
+- **Engines** are named by game, all crows: Rookery2 (chess), Magpie (poker), Jackdaw (blackjack). The last two
+  share one WebAssembly file, whose notes say "the engine"; `poker.js` puts the name in.
+- **The look** is a red, luxurious casino: claret rooms, brass, mahogany, felt and ivory cards. Cards, chips and
+  the logo (a chip with a chessboard rim and two ticks) are drawn in `js/look/art.js`. Keep text contrast at 4.5 or more.
 - **Rookie** is the rook (the bird) who coaches; "she". She calls the players White and Black, but
   names top engines, and calls the site's own engine Rookery and treats it as hers.
 - **RookieTV** has one show length. She shows what goes wrong on the board, not only in words, talks

@@ -9,6 +9,7 @@ import { PIECE_SETS, DEFAULT_SET, pieceUrl, preloadSet } from './pieces.js';
 import { getSettings, setSettings, SETTING_DEFAULTS } from './settings.js';
 
 export const BOARD_THEMES = {
+  mahogany: { name: 'Mahogany', light: '#f0dfc2', dark: '#96443a', hl: 'rgba(240, 186, 62, .6)' },
   plum:     { name: 'Plum',     light: '#efe6d8', dark: '#8c7096', hl: 'rgba(240, 176, 48, .55)' },
   brown:    { name: 'Brown',    light: '#f0d9b5', dark: '#b58863', hl: 'rgba(205, 210, 106, .75)' },
   walnut:   { name: 'Walnut',   light: '#e6c99f', dark: '#8b5a3c', hl: 'rgba(222, 214, 92, .7)' },
@@ -22,14 +23,21 @@ export const BOARD_THEMES = {
 };
 
 export const APP_THEMES = {
-  dark:     { name: 'Plum',     bg: '#26222f', panel: '#1d1a25', panel2: '#15131b', panel3: '#37324a' },
+  casino:   { name: 'Casino',   bg: '#2f090f', panel: '#200609', panel2: '#150305', panel3: '#52151f' },
+  plum:     { name: 'Plum',     bg: '#26222f', panel: '#1d1a25', panel2: '#15131b', panel3: '#37324a' },
   midnight: { name: 'Midnight', bg: '#1c2130', panel: '#161a26', panel2: '#11141d', panel3: '#283043' },
   graphite: { name: 'Graphite', bg: '#2a2a2a', panel: '#202020', panel2: '#191919', panel3: '#353535' },
   forest:   { name: 'Forest',   bg: '#1f2a22', panel: '#18211b', panel2: '#131a15', panel3: '#2a382e' },
 };
 
+/** Card table felts; 'house' leaves each table its own (cards.css). */
+export const FELTS = {
+  house: { name: 'House', color: '' }, red: { name: 'Red', color: '#8f1226' }, green: { name: 'Green', color: '#0e5a3b' },
+  blue:  { name: 'Blue', color: '#173f74' }, black: { name: 'Black', color: '#2a2527' },
+};
+
 /** The settings this menu chooses; Reset puts only these back. */
-const MENU_KEYS = ['board', 'set', 'app', 'backdrop', 'reactions', 'shortcuts'];
+const MENU_KEYS = ['board', 'set', 'app', 'felt', 'backdrop', 'reactions', 'shortcuts'];
 
 /** Relative luminance of '#rrggbb' (WCAG). */
 function luminance(hex) {
@@ -41,21 +49,29 @@ function luminance(hex) {
 /** Black or white, whichever is easier to read on `hex`. */
 export const inkOn = (hex) => (luminance(hex) > 0.179 ? '#000' : '#fff');
 
-/** Colours of the chosen board and app theme, and the piece set for `onPieceSet`. */
-function applyTheme(s, onPieceSet) {
+/** The chosen app colours, felt and background: all a page without a board needs. */
+export function applyAppTheme(s = getSettings()) {
   const root = document.documentElement.style;
-  const b = BOARD_THEMES[s.board] || BOARD_THEMES.plum;
-  root.setProperty('--light-sq', b.light);
-  root.setProperty('--dark-sq', b.dark);
-  root.setProperty('--hl', b.hl);
-  root.setProperty('--coord-light', inkOn(b.light));
-  root.setProperty('--coord-dark', inkOn(b.dark));
-  const a = APP_THEMES[s.app] || APP_THEMES.dark;
+  const a = APP_THEMES[s.app] || APP_THEMES.casino;
   root.setProperty('--bg', a.bg);
   root.setProperty('--panel', a.panel);
   root.setProperty('--panel-2', a.panel2);
   root.setProperty('--panel-3', a.panel3);
   root.setProperty('--backdrop', (BACKDROPS[s.backdrop] || BACKDROPS.plain).css);
+  const felt = FELTS[s.felt]?.color;
+  if (felt) root.setProperty('--felt', felt); else root.removeProperty('--felt');
+}
+
+/** Colours of the chosen board and app theme, and the piece set for `onPieceSet`. */
+function applyTheme(s, onPieceSet) {
+  const root = document.documentElement.style;
+  const b = BOARD_THEMES[s.board] || BOARD_THEMES.mahogany;
+  root.setProperty('--light-sq', b.light);
+  root.setProperty('--dark-sq', b.dark);
+  root.setProperty('--hl', b.hl);
+  root.setProperty('--coord-light', inkOn(b.light));
+  root.setProperty('--coord-dark', inkOn(b.dark));
+  applyAppTheme(s);
   const set = PIECE_SETS[s.set] ? s.set : DEFAULT_SET;   // older saved designs fall back
   preloadSet(set);
   onPieceSet(set);
@@ -77,6 +93,11 @@ function buildMenu(menu) {
       <span class="th-app-sw" style="--a:${t.bg};--b:${t.panel3}"></span>
       <span class="th-name">${t.name}</span>
     </button>`).join('');
+  const feltItems = Object.entries(FELTS).map(([k, t]) => `
+    <button type="button" class="th-opt" data-kind="felt" data-key="${k}" title="${t.name}">
+      <span class="th-app-sw" style="--a:${t.color || '#8f1226'};--b:${t.color || '#0e5a3b'}"></span>
+      <span class="th-name">${t.name}</span>
+    </button>`).join('');
   const backdropItems = Object.entries(BACKDROPS).map(([k, t]) => `
     <button type="button" class="th-opt th-backdrop" data-kind="backdrop" data-key="${k}" title="${t.name}">
       <span class="th-bd"><i></i></span>
@@ -84,11 +105,12 @@ function buildMenu(menu) {
     </button>`).join('');
   menu.innerHTML = `
     <div class="th-head">Themes<button type="button" class="th-reset" data-reset>Reset</button></div>
-    <div class="th-sec">Board</div><div class="th-grid">${boardItems}</div>
+    <div class="th-chess"><div class="th-sec">Board</div><div class="th-grid">${boardItems}</div>
     <div class="th-sec">Pieces · traditional</div><div class="th-grid th-grid-4">${setItems('traditional')}</div>
     <div class="th-sec">Pieces · other styles</div><div class="th-grid th-grid-4">${setItems('other')}</div>
-    <div class="th-credit">Piece sets by their artists, via the Lichess project. <a href="credits.html" target="_blank" rel="noopener">Credits &amp; licences</a></div>
-    <div class="th-sec">Colour</div><div class="th-grid th-grid-4">${appItems}</div>
+    <div class="th-credit">Piece sets by their artists, via the Lichess project. <a href="credits.html" target="_blank" rel="noopener">Credits &amp; licences</a></div></div>
+    <div class="th-cards"><div class="th-sec">Felt</div><div class="th-grid">${feltItems}</div></div>
+    <div class="th-sec">Colour</div><div class="th-grid">${appItems}</div>
     <div class="th-sec">Background</div><div class="th-grid th-grid-4">${backdropItems}</div>
     <div class="th-sec">Reactions to big moves</div><div class="th-grid th-grid-2">
       <button type="button" class="th-opt th-toggle" data-kind="reactions" data-key="on"><span class="th-name">Animated</span></button>

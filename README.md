@@ -1,7 +1,7 @@
 # Double Check
 
 Chess, poker and blackjack, reviewed. Three games share one coach, Rookie, and one question: did you play that
-well, whatever the result? `index.html` is chess; `cards.html` is poker and blackjack. (The repository and the
+well, whatever the result? `index.html` is the front door, `chess.html` is chess and `cards.html` is poker and blackjack. (The repository and the
 address still have the site's first name, Rookery Review.)
 
 **Chess:** game review in the browser with Rookery2 (WebAssembly). Paste a PGN or load
@@ -20,14 +20,14 @@ speech (on-device voices unless you pick an online one) or Alice, a natural voic
 the graphics card after a 185 MB download (about 165 MB of it is kept; she needs WebGPU and is not offered on phones). She covers the
 opening and its sidelines, both sides' plans, why each mistake was one, and what-ifs.
 
-**Poker and blackjack:** play-money hands against an engine. Each decision gets the same badges as a chess move, the
+**Poker and blackjack:** play-money hands, poker against Magpie and blackjack with Jackdaw's odds. Each decision gets the same badges as a chess move, the
 finished hand keeps the result apart from how well it was played, and mistakes can be retried at the table as it was.
 
 It is a static site: no server, no build step.
 
 The start screen has one field (a username) and one demo (a sample show); pasting a game, playing
 moves and the analysis depth are under "More ways to start". `engine.html` says what Rookery2 is and how
-strong: update its Lichess rating there and in the footer of `index.html` now and then,
+strong: update its Lichess rating there and in the footer of `chess.html` now and then,
 and measure its comparison with Stockfish again after an engine upgrade.
 
 On a phone the board stays pinned above Rookie's comment while you step through the moves. The
@@ -45,7 +45,7 @@ Playwright, as CI does.
 
 ## Code map
 
-`js/app.js` is the entry point. The folders build on each other in this order:
+`js/app.js` is the chess page's entry point, `js/home.js` the front door's. The folders build on each other in this order:
 
 | Folder | What lives there |
 |---|---|
@@ -54,7 +54,7 @@ Playwright, as CI does.
 | `js/review/` | `analysis.js` (classification, accuracy), `liveReview.js` (a game still being played), `secondLook.js` (a deeper search of sacrifices marked as errors), `traps.js` (does the tempting capture backfire?), `classes.js`, `comments.js`, `exchange.js`, `openings.js` + `data/openings.txt` |
 | `js/rookie/` | `rookie.js` (notes, retry rules), `show.js` (the RookieTV script), `phrases.js` (Rookie's lines), `openingTalk.js` (openings and sidelines), `why.js` (what moves do and what went wrong), `spoken.js` (moves and names read aloud), `explain.js` + `mainline.js` (Explain tab) |
 | `js/cards/` | `cards.html`: `app.js` (entry), `poker.js`, `blackjack.js`, `table.js` (cards, Rookie's panel, retry, saved numbers), `grades.js` (verdicts as move classes), `engine.js` + `worker.js` + `cards.wasm` |
-| `js/look/` | `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
+| `js/look/` | `art.js` (cards, chips, logo), `board.js`, `graph.js`, `icons.js`, `pieces.js`, `themes.js`, `settings.js`, `sounds.js`, `voice.js` (the browser's voices), `alice.js` + `aliceWorker.js` (the natural voice, from `voice/`), `reactions.js` |
 | `js/ui/` | `state.js`, `position.js`, `session.js` (what a refresh keeps), `nav.js`, `reviewRun.js`, `playMode.js`, `lineReview.js` (labels side-line moves), `tv.js` (RookieTV) and one module per panel (`boardPanel`, `coach`, `retry`, `moveList`, `live`, `mateSound`, `explainView`, `summaryView`, `clockView`, `gamesView`) |
 
 ## The engine
@@ -76,9 +76,9 @@ stretches of neighbouring positions. On a six-core PC that is three to four time
 engine. Over six 40-move games at depth 18 the move labels agreed with a depth 21 search as often
 as one engine's did (342 and 339 of 480).
 
-## The card engine
+## The card engines
 
-`js/cards/cards.wasm` (0.3 MB) and `data/poker.bin` (poker's trained strategy, gzipped, 7.6 MB, fetched only when poker is
+Magpie (poker) and Jackdaw (blackjack) live in one file. `js/cards/cards.wasm` (0.3 MB) and `data/poker.bin` (poker's trained strategy, gzipped, 7.6 MB, fetched only when poker is
 opened) are built in the separate poker-blackjack repository with `web/build.sh`, which writes them as
 `web/dist/engine.bin` and `web/dist/strategy.bin`. Blackjack needs no strategy file.
 

@@ -1,10 +1,12 @@
-// blackjack.js - blackjack with exact odds, Rookie grading each decision, and card counting.
+// blackjack.js - blackjack with exact odds from Jackdaw, the blackjack engine, Rookie grading each decision, and card counting.
 
+import { chip, chipsFor } from '../look/art.js';
 import { esc } from '../ui/dom.js';
 import { boot, call } from './engine.js';
 import { gradeOf, lesson } from './grades.js';
 import { q, wait, up1, store, coachOn, card, back, dealt, speak, toTable, head, failed, decision, retryButton, reactTo, startRetry, retrying } from './table.js';
 
+const ENGINE = 'Jackdaw';
 const RULES = [['UK', 'Dealer stands on all 17s, no hole card'], ['Las Vegas', 'Dealer hits soft 17, surrender allowed']];
 const NAMES = ['Stand', 'Hit', 'Double', 'Split', 'Surrender', 'Insurance', 'No insurance'];   // by the engine's number
 const ORDER = [1, 0, 2, 3, 4, 5, 6];
@@ -26,7 +28,7 @@ let visible = () => false;
 function bars(a, did) {
   const top = Math.max(...a.options.map((o) => o.ev));
   return [...a.options].sort((x, y) => y.ev - x.ev).map((o) => `<div class="opt${o.text === did ? ' did' : ''}"><span>${esc(up1(o.text))}</span><span>${o.ev > 0 ? '+' : o.ev < 0 ? '−' : ''}${Math.abs(o.ev * 100).toFixed(1)}%</span><div><i style="width:${Math.max(2, 100 - (top - o.ev) * 100)}%"></i></div></div>`).join('')
-    + '<p class="dim">What each play wins or loses on average, as a share of your bet.</p>';
+    + '<p class="dim">What each play wins or loses on average, as a share of your bet, worked out by Jackdaw.</p>';
 }
 const cost = (r) => (r.verdict === 'Good' ? '' : ` Costs ${(r.loss * 100).toFixed(1)}% of your bet on average.`);
 const details = (r) => `<p>${esc(r.advice.why)}</p>${bars(r.advice, r.did)}`;
@@ -44,7 +46,7 @@ function counting() {
     const size = Math.floor(B.edge / 2.6 * Math.max(0, B.bank) / 10) * 10;
     h += `<p><b>You have the edge on the next hand: +${(B.edge * 100).toFixed(2)}%.</b></p><p>This is when counters raise their bets. With ${money(B.bank)} chips, a careful size is ${size > 10 ? `about ${money(size)}` : 'still the minimum'}.</p>`;
   } else h += `<p><b>The house has the edge on the next hand: ${Math.abs(B.edge * 100).toFixed(2)}%.</b> Bet the minimum.</p>`;
-  return box(`${h}<p class="dim">Calculated from the exact cards left, assuming perfect play. Counting in your head is legal, but casinos can refuse to let you play.</p>`);
+  return box(`${h}<p class="dim">Jackdaw works this out from the exact cards left, assuming perfect play. Counting in your head is legal, but casinos can refuse to let you play.</p>`);
 }
 
 function result() {
@@ -66,16 +68,21 @@ function panel() {
       `${rulesPick()}<p class="dim">${RULES[B.rules][1]}. Six decks, blackjack pays 3 to 2, and you can double after splitting.</p>${counting()}`);
   } else if (v.done && B.over) result();
   else if (v.done || !coachOn()) speak('#bjPanel', v.done && last && coachOn() ? graded(last) : head(v.done ? 'Dealer plays' : 'Your move'), counting());
-  else if (B.hint && v.advice) speak('#bjPanel', `${head(`Best play: ${esc(v.advice.best)}`, 'best')}<p>${esc(v.advice.why)}</p>`, bars(v.advice) + counting());
+  else if (B.hint && v.advice) speak('#bjPanel', `${head(`${ENGINE} says: ${esc(v.advice.best)}`, 'best')}<p>${esc(v.advice.why)}</p>`, bars(v.advice) + counting());
   else {
     const ask = `<button type="button" class="btn-secondary btn-small" id="bjHint"${B.hint ? ' disabled' : ''}>${B.hint ? 'Working it out…' : 'Show me a hint'}</button>`;
     const now = v.insurance ? `${head('Insurance?')}<p>The dealer shows an ace. You can bet half your stake that they have blackjack.</p>`
-      : last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you whether it was right.</p>`;
+      : last ? `${graded(last)}<p><b>Your move again.</b></p>` : `${head('Your move')}<p>Decide first, then I'll tell you what ${ENGINE} makes of it.</p>`;
     speak('#bjPanel', now + ask, (last ? `<details><summary>Why?</summary>${details(last)}</details>` : '') + counting());
   }
 }
 
 // ---- the table
+/** The gold lettering printed across the felt. */
+const printed = (rule) => `<svg viewBox="0 0 400 66"><path id="bjArc" d="M0 6Q200 70 400 6" fill="none"/><path id="bjArc2" d="M30 34Q200 86 370 34" fill="none"/>
+  <text font-size="23" letter-spacing="2.500" text-anchor="middle"><textPath href="#bjArc" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text>
+  <text font-size="14" letter-spacing=".8" text-anchor="middle"><textPath href="#bjArc2" startOffset="50%">${rule}</textPath></text></svg>`;
+
 function draw() {
   const v = B.v, n = v.hands.length;
   let k = 0;
@@ -89,13 +96,13 @@ function draw() {
   cards.className = `cards${v.dealer.length > 4 ? ' tight' : ''}`;
   cards.innerHTML = fan('dealer', v.dealer, v.hidden) || back + back;
   label.textContent = `Dealer ${total(v.dealerTotal, v.dealerSoft)}`;
-  q('#bjRule').textContent = `Blackjack pays 3 to 2 · ${B.rules ? 'Dealer hits soft 17' : 'Dealer stands on 17'}`;
+  q('#bjRule').innerHTML = printed(B.rules ? 'Dealer hits soft 17' : 'Dealer stands on all 17s');
   q('#hands').className = n > 2 ? 'many' : '';
-  q('#hands').innerHTML = v.hands.map((h, i) => `<div class="hand${!v.done && !v.insurance && i === v.cur ? ' on' : ''}"><div class="cards${n > 1 || h.cards.length > 4 ? ' tight' : ''}">${fan(`${i}/${n}`, h.cards)}</div><span>${total(h.total, h.soft)}</span><small>${v.done && B.over && h.result ? h.result : `Bet ${money(B.played * h.stake)}`}</small></div>`).join('') || '<span>Your cards go here</span>';
+  q('#hands').innerHTML = v.hands.map((h, i) => `<div class="hand${!v.done && !v.insurance && i === v.cur ? ' on' : ''}"><div class="cards${n > 1 || h.cards.length > 4 ? ' tight' : ''}">${fan(`${i}/${n}`, h.cards)}</div><span>${total(h.total, h.soft)}</span><small>${v.done && B.over && h.result ? h.result : `<span class="chips">${chipsFor(B.played * h.stake, 3)}</span>${money(B.played * h.stake)}`}</small></div>`).join('') || '<span>Your cards go here</span>';
   if (visible()) score();
   q('#bjBet').hidden = retrying() || !(v.done && (B.over || !n));
   q('#bjBtns').hidden = retrying() || v.done;
-  q('#bets').innerHTML = BETS.map((b) => `<button type="button" class="btn-secondary" data-b="${b}" aria-pressed="${B.bet === b}">${b}</button>`).join('');
+  q('#bets').innerHTML = BETS.map((b) => `<button type="button" class="btn-secondary" data-b="${b}" aria-label="Bet ${b}" aria-pressed="${B.bet === b}">${chip(b)}</button>`).join('');
   q('#bjDeal').textContent = `${v.left < 78 ? 'Shuffle and deal' : 'Deal'} for ${B.bet}`;
   q('#bjBtns').innerHTML = ORDER.filter((a) => v.can.includes(a)).map((a) => `<button type="button" class="btn-secondary" data-a="${a}"${B.busy ? ' disabled' : ''}>${NAMES[a]}</button>`).join('');
   if (!retrying()) panel();
@@ -172,11 +179,12 @@ function retry() {
     B.seen = { dealer: 99, ...Object.fromEntries(v.hands.map((_, i) => [`${i}/${v.hands.length}`, 99])) };
     draw();
   };
-  startRetry('#bjPanel', items, { show: (x) => put(x.spot), done: () => { B.busy = false; put(real); } });
+  startRetry('#bjPanel', items, { engine: ENGINE, show: (x) => put(x.spot), done: () => { B.busy = false; put(real); } });
 }
 
 export const blackjack = {
   title: 'Blackjack',
+  engine: ENGINE,
   start(isVisible) {
     visible = isVisible;
     return guard(async () => { await boot(); await open(); });
